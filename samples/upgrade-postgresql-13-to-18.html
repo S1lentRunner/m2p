@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL 18 upgrade readiness check — crm</title>
+<style>
+:root { --crit:#b3261e; --crit-bg:#fdecea; --warn:#8a5300; --warn-bg:#fff4e0; --info:#1d5fa8; --info-bg:#e9f1fb;
+        --text:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.meta { color: var(--muted); margin: 0 0 24px; }
+.meta b { color: var(--text); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .l { color: var(--muted); font-size: 13px; }
+.card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
+.verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
+.verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict b { font-size: 17px; }
+ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
+.promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
+.group { background:#fff; border:1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.group > header { padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+.group.critical > header { background: var(--crit-bg); } .group.warning > header { background: var(--warn-bg); } .group.info > header { background: var(--info-bg); }
+.group h3 { margin:0; font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background:#fff; border:1px solid var(--line); color: var(--muted); }
+.explain { padding: 10px 16px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.explain div { font-size: 14px; } .explain .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
+ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
+code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+.obj { font-weight: 600; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; border-radius: 10px; }
+.cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
+.note { color: var(--muted); margin-left: 6px; }
+.samples { margin-top: 4px; display:flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.samples span.k { color: var(--muted); font-size: 12px; }
+.samples code { background: var(--bg); border:1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+details summary { cursor: pointer; color: var(--info); font-size: 13px; margin-top: 4px; }
+pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px; overflow:auto; font-size: 12px; white-space: pre-wrap; }
+table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } }
+@media print { body { background:#fff; } details { display:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>PostgreSQL 18 upgrade readiness check</h1>
+  <p class="meta">Database: <b>crm</b> ·
+     Audited at: <b>2026-12-16 14:15 UTC</b> ·
+     Duration: <b>4.0 s</b></p>
+  <div class="cards"><div class="card "><div class="n">13.23 → 18</div><div class="l">Upgrade path</div></div><div class="card critical"><div class="n">21</div><div class="l">Critical</div></div><div class="card warning"><div class="n">5</div><div class="l">Needs a decision</div></div><div class="card info"><div class="n">4</div><div class="l">For information</div></div></div>
+  <div class="verdict high"><b>✗ Not ready: fix the critical items first</b><br>
+    <span class="note" style="margin:0">Upgrade rehearsal: A copy was loaded into PostgreSQL 18.7: 5 of 5 tables match, 25 005 rows, 5 load errors, 3.9 s.</span></div>
+  <h2>Critical: without a fix, the upgrade breaks the database or the application</h2>
+<section class="group critical">
+  <header><h3>pg_upgrade: column of type aclitem</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL 16 changed the aclitem format. pg_upgrade from 15 or older refuses to run while tables have such columns.</div>
+    <div><div class="k">What we do</div>Change the column to text or upgrade via dump/restore.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">acl_snapshots.acl</span><span class="note">· aclitem[]</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Installed extension was removed from PostgreSQL</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>It does not exist in the new version: pg_upgrade refuses, and CREATE EXTENSION fails on restore.</div>
+    <div><div class="k">What we do</div>Drop the extension before upgrading (DROP EXTENSION …) after making sure nothing uses its functions.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">adminpack</span><span class="note">· removed in 17</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Error loading the copy into the new version</h3><span class="badge">5</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Rehearsal: this statement from the dump failed on the new server. The real one will behave the same.</div>
+    <div><div class="k">What we do</div>Fix the cause (usually listed elsewhere in this report) and re-run the check.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">line 35</span><span class="note">· extension &quot;adminpack&quot; is not available</span></li><li><span class="obj">line 132</span><span class="note">· function array_append(anyarray, anyelement) does not exist</span></li><li><span class="obj">line 144</span><span class="note">· operator right argument type must be specified</span></li><li><span class="obj">line 303</span><span class="note">· column pg_stat_bgwriter.checkpoints_timed does not exist</span></li><li><span class="obj">line 25439</span><span class="note">· function clean_email(text) does not exist</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Object missing in the new version</h3><span class="badge">3</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Rehearsal: a table, index, view, function or trigger exists in the source but did not appear in the copy.</div>
+    <div><div class="k">What we do</div>See the load errors above.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">array_accum(anyelement)</span><span class="note">· function</span></li><li><span class="obj">customers_email_key</span><span class="note">· index</span></li><li><span class="obj">v_checkpoints</span><span class="note">· view</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Aggregate or operator on an old array_* signature</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL 14 changed array_append, array_cat and others to anycompatible. An object built on the old signature cannot be created.</div>
+    <div><div class="k">What we do</div>Drop it before the upgrade and recreate it with anycompatible / anycompatiblearray types.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">array_accum(anyelement)</span><span class="note">· aggregate</span><span class="note">· array_append</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Postfix operator</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL 14 removed postfix operators: neither pg_upgrade nor a restore can create it.</div>
+    <div><div class="k">What we do</div>Drop the operator and replace its uses with a function call.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">!!!(bigint,NONE)</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>pg_upgrade: column of a reg* type</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Such columns store internal OIDs of functions and operators, which differ in the new version. pg_upgrade (and cloud major upgrades) refuses to run.</div>
+    <div><div class="k">What we do</div>Change the column to text (ALTER TABLE … ALTER COLUMN … TYPE text) or upgrade via dump/restore.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">hooks.fn</span><span class="note">· regproc</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Code reads a removed system view column</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>For example, checkpoint counters moved from pg_stat_bgwriter to pg_stat_checkpointer in 17. The view fails to restore; the function or monitoring breaks.</div>
+    <div><div class="k">What we do</div>Rewrite the query for the new columns or view.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">v_checkpoints</span><span class="note">· view</span><span class="note">· pg_stat_bgwriter.checkpoints_req, pg_stat_bgwriter.checkpoints_timed</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Code calls a removed function</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>A view fails to restore; a function fails on first call. The version that removed it is in brackets.</div>
+    <div><div class="k">What we do</div>Rewrite the code (pg_start_backup → pg_backup_start, pg_stop_backup → pg_backup_stop, etc.).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">fact(bigint)</span><span class="note">· function</span><span class="note">· numeric_fac (14)</span></li><li><span class="obj">start_nightly_backup()</span><span class="note">· function</span><span class="note">· pg_start_backup (15)</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>A removed setting is set</h3><span class="badge">4</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>In the config (postgresql.conf, a cloud parameter group) the new server refuses to start; in ALTER DATABASE/ROLE … SET the restore and pg_upgrade fail.</div>
+    <div><div class="k">What we do</div>Remove it (ALTER DATABASE/ROLE … RESET name) or replace it with the new one shown next to it.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">force_parallel_mode</span><span class="note">· set in: ALTER ROLE app … SET</span><span class="note">· removed in 16</span><span class="note">· replacement: debug_parallel_query</span></li><li><span class="obj">operator_precedence_warning</span><span class="note">· set in: ALTER DATABASE crm … SET</span><span class="note">· removed in 14</span></li><li><span class="obj">stats_temp_directory</span><span class="note">· set in: command line</span><span class="note">· removed in 15</span></li><li><span class="obj">vacuum_cleanup_index_scale_factor</span><span class="note">· set in: command line</span><span class="note">· removed in 14</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Function in an index finds objects without a schema</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>An index, constraint or materialized view calls this function, and it references other objects without a schema. A restore runs with an empty search_path, so the index is not created. Since PostgreSQL 17, VACUUM, ANALYZE and REINDEX behave the same, so table maintenance fails.</div>
+    <div><div class="k">What we do</div>Pin the function&#x27;s path: ALTER FUNCTION … SET search_path = public, pg_catalog; or schema-qualify the names (public.name).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">email_key(text)</span><span class="note">· used by: customers_email_key</span><span class="note">· unqualified: clean_email</span></li></ul>
+</section><h2>Review and decide before upgrading</h2>
+<section class="group warning">
+  <header><h3>Backup scripts</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL 15 removed pg_start_backup / pg_stop_backup (exclusive backup). Custom backup scripts and old pgBackRest, Barman, WAL-G versions will break.</div>
+    <div><div class="k">What we do</div>Check backup scripts and tool versions; after the upgrade verify that a backup is taken and restores.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">crm</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>pg_upgrade: data checksums</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL 18 creates new clusters with checksums on, while the old one has them off. pg_upgrade requires both to match.</div>
+    <div><div class="k">What we do</div>Create the new cluster with initdb --no-data-checksums, or enable checksums on the old one (pg_checksums --enable on a stopped server). Irrelevant for dump/restore.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">data_checksums</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>User password is stored as md5</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL 18 deprecates md5 passwords; they will be removed in a future version and every login logs a warning.</div>
+    <div><div class="k">What we do</div>Move to SCRAM: SET password_encryption = &#x27;scram-sha-256&#x27;; reset the password (ALTER ROLE … PASSWORD &#x27;…&#x27;) and change md5 to scram-sha-256 in pg_hba.conf.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">app</span></li><li><span class="obj">postgres</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Name became a reserved word</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>pg_dump quotes it automatically, but application queries using it unquoted will break.</div>
+    <div><div class="k">What we do</div>Rename it or always quote it with &quot;double quotes&quot;.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">sessions.system_user</span><span class="note">· column</span><span class="note">· since 16</span></li></ul>
+</section><h2>For information</h2>
+<section class="group info">
+  <header><h3>After the upgrade — gather statistics</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Until planner statistics exist, queries may be slow (pg_upgrade before 18 does not carry them over; a restore never has them).</div>
+    <div><div class="k">What we do</div>Right after the upgrade: vacuumdb --all --analyze-in-stages.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">crm</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Default values changed</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>These settings are not set explicitly, so they change with the upgrade. Usually for the better, but behaviour may differ.</div>
+    <div><div class="k">What we do</div>Review the list; pin the old value explicitly if it matters.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">postgresql.conf</span><details><summary>show code</summary><pre>password_encryption: md5 → scram-sha-256 (14)
+checkpoint_completion_target: 0.5 → 0.9 (14)
+vacuum_cost_page_miss: 10 → 2 (14)
+hash_mem_multiplier: 1 → 2 (15)
+log_checkpoints: off → on (15)
+log_autovacuum_min_duration: -1 → 10min (15)
+vacuum_buffer_usage_limit: 256kB → 2MB (17)
+effective_io_concurrency: 1 → 16 (18)
+maintenance_io_concurrency: 10 → 16 (18)</pre></details></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Bundled extensions — update after the upgrade</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>They exist in the new version, but pg_upgrade keeps their old versions.</div>
+    <div><div class="k">What we do</div>After the upgrade run ALTER EXTENSION name UPDATE; in every database for each extension.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">citext</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Two ways to upgrade</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>1) pg_upgrade — in-place, fast (minutes); AWS RDS, Azure and Google Cloud major upgrades use it too. 2) Dump and restore (pg_dump → new server) — slower, but safer and easy to roll back: the old server stays untouched. Items marked “pg_upgrade” block only the first way.</div>
+    <div><div class="k">What we do</div>Choose a method. Before either: a full backup and a test restore.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">crm</span><span class="note">· 13 → 18</span></li></ul>
+</section>
+  
+  <footer>The audit was read-only: the source database was not modified.<br>m2p 0.1.0</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MySQL 8.4 upgrade readiness check — sakila</title>
+<style>
+:root { --crit:#b3261e; --crit-bg:#fdecea; --warn:#8a5300; --warn-bg:#fff4e0; --info:#1d5fa8; --info-bg:#e9f1fb;
+        --text:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.meta { color: var(--muted); margin: 0 0 24px; }
+.meta b { color: var(--text); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .l { color: var(--muted); font-size: 13px; }
+.card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
+.verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
+.verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict b { font-size: 17px; }
+ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
+.promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
+.group { background:#fff; border:1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.group > header { padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+.group.critical > header { background: var(--crit-bg); } .group.warning > header { background: var(--warn-bg); } .group.info > header { background: var(--info-bg); }
+.group h3 { margin:0; font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background:#fff; border:1px solid var(--line); color: var(--muted); }
+.explain { padding: 10px 16px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.explain div { font-size: 14px; } .explain .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
+ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
+code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+.obj { font-weight: 600; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; border-radius: 10px; }
+.cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
+.note { color: var(--muted); margin-left: 6px; }
+.samples { margin-top: 4px; display:flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.samples span.k { color: var(--muted); font-size: 12px; }
+.samples code { background: var(--bg); border:1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+details summary { cursor: pointer; color: var(--info); font-size: 13px; margin-top: 4px; }
+pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px; overflow:auto; font-size: 12px; white-space: pre-wrap; }
+table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } }
+@media print { body { background:#fff; } details { display:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>MySQL 8.4 upgrade readiness check</h1>
+  <p class="meta">Database: <b>sakila</b> ·
+     Audited at: <b>2026-12-16 14:15 UTC</b> ·
+     Duration: <b>11.8 s</b></p>
+  <div class="cards"><div class="card "><div class="n">8.0.46 → 8.4</div><div class="l">Upgrade path</div></div><div class="card critical"><div class="n">2</div><div class="l">Critical</div></div><div class="card warning"><div class="n">0</div><div class="l">Needs a decision</div></div><div class="card info"><div class="n">3</div><div class="l">For information</div></div></div>
+  <div class="verdict high"><b>✗ Not ready: fix the critical items first</b><br>
+    <span class="note" style="margin:0">Upgrade rehearsal: A copy was loaded into 8.4.13: 16 of 16 tables match, 47 268 rows, 0 load errors, 11.8 s.</span></div>
+  <h2>Critical: without a fix, the upgrade breaks the database or the application</h2>
+<section class="group critical">
+  <header><h3>User authenticates with mysql_native_password</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>MySQL 8.4 disables this plugin by default. After the upgrade the application using this account will fail to connect.</div>
+    <div><div class="k">What we do</div>Switch the account to caching_sha2_password (ALTER USER … IDENTIFIED WITH caching_sha2_password BY &#x27;…&#x27;) and make sure the app driver supports it. Temporary workaround: mysql_native_password=ON in the 8.4 config.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">&#x27;legacy_app&#x27;@&#x27;%&#x27;</span><span class="note">· mysql_native_password</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Server config sets a variable removed in 8.4</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>MySQL 8.4 will refuse to start with this setting in the config.</div>
+    <div><div class="k">What we do</div>Remove it from the config or replace it with the new one (shown next to it).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">expire_logs_days</span><span class="note">· set in: COMMAND_LINE</span><span class="note">· replacement: binlog_expire_logs_seconds</span></li></ul>
+</section><h2>Review and decide before upgrading</h2><p class="empty">Nothing found.</p><h2>For information</h2>
+<section class="group info">
+  <header><h3>InnoDB defaults changed in 8.4</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>These settings are not set explicitly, so they will change with the upgrade. Usually faster, but behaviour under load may differ.</div>
+    <div><div class="k">What we do</div>Review the list; pin the old value in the config if it matters.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">InnoDB</span><details><summary>show code</summary><pre>innodb_adaptive_hash_index: ON → OFF
+innodb_change_buffering: all → none
+innodb_flush_method: fsync → O_DIRECT
+innodb_io_capacity: 200 → 10000
+innodb_io_capacity_max: 2000 → 20000
+innodb_log_buffer_size: 16777216 → 67108864
+innodb_doublewrite_pages: 4 → 128
+innodb_use_fdatasync: OFF → ON
+innodb_buffer_pool_in_core_file: ON → OFF</pre></details></li></ul>
+</section>
+<section class="group info">
+  <header><h3>The upgrade is irreversible</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Once 8.4 starts, the data files cannot be opened by 8.0 again. Rollback means restoring a backup.</div>
+    <div><div class="k">What we do</div>Take a full backup before upgrading and verify that it restores.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">sakila</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Rehearsal passed</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>A copy of the database was loaded into a clean MySQL 8.4: all tables, rows, views, routines and triggers are present.</div>
+    <div><div class="k">What we do</div>Plan the production upgrade (with a backup).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">sakila</span><span class="note">· tables: 16</span><span class="note">· rows: 47268</span><span class="note">· 8.4.13</span></li></ul>
+</section>
+  
+  <footer>The audit was read-only: the source database was not modified.<br>m2p 0.1.0</footer>
+</main>
+</body>
+</html>

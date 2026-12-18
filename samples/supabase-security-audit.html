@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supabase security audit (beta) — sb_demo</title>
+<style>
+:root { --crit:#b3261e; --crit-bg:#fdecea; --warn:#8a5300; --warn-bg:#fff4e0; --info:#1d5fa8; --info-bg:#e9f1fb;
+        --text:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.meta { color: var(--muted); margin: 0 0 24px; }
+.meta b { color: var(--text); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .l { color: var(--muted); font-size: 13px; }
+.card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
+.verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
+.verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict b { font-size: 17px; }
+ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
+.promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
+.group { background:#fff; border:1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.group > header { padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+.group.critical > header { background: var(--crit-bg); } .group.warning > header { background: var(--warn-bg); } .group.info > header { background: var(--info-bg); }
+.group h3 { margin:0; font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background:#fff; border:1px solid var(--line); color: var(--muted); }
+.explain { padding: 10px 16px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.explain div { font-size: 14px; } .explain .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
+ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
+code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+.obj { font-weight: 600; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; border-radius: 10px; }
+.cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
+.note { color: var(--muted); margin-left: 6px; }
+.samples { margin-top: 4px; display:flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.samples span.k { color: var(--muted); font-size: 12px; }
+.samples code { background: var(--bg); border:1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+details summary { cursor: pointer; color: var(--info); font-size: 13px; margin-top: 4px; }
+pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px; overflow:auto; font-size: 12px; white-space: pre-wrap; }
+table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } }
+@media print { body { background:#fff; } details { display:none; } }
+
+.st-open { color: var(--crit); font-weight: 700; } .st-review { color: var(--warn); font-weight: 600; }
+.st-locked, .st-ok { color: #1e7a3c; } td.priv { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.verdict.exposed { border-left-color: var(--crit); } .verdict.review { border-left-color: var(--warn); } .verdict.ok { border-left-color: #1e7a3c; }
+</style></head>
+<body><main>
+  <h1>Supabase security audit (beta)</h1>
+  <p class="meta">Database: <b>sb_demo</b> · PostgreSQL <b>17.12</b> ·
+     Audited at: <b>2026-12-16 14:15 UTC</b> · Duration: <b>0.0 s</b></p>
+  <div class="cards"><div class="card critical"><div class="n">7 / 11</div><div class="l">What the API exposes</div></div><div class="card critical"><div class="n">8</div><div class="l">Critical</div></div><div class="card warning"><div class="n">4</div><div class="l">Needs a decision</div></div><div class="card info"><div class="n">1</div><div class="l">For information</div></div></div>
+  <div class="verdict exposed"><b>Data is exposed: fix the critical items now</b></div>
+  <h2>What the API exposes</h2>
+  <div class="scroll"><table><thead><tr><th>Object</th><th>RLS</th>
+<th>No login (anon)</th><th>Signed-in</th><th>Policies</th>
+<th>Rows</th><th>Status</th></tr></thead><tbody><tr><td class='obj'>admin_notes<span class='note'></span></td><td>on</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>1</td><td class='st-open'>OPEN</td></tr><tr><td class='obj'>all_tasks<span class='note'>view</span></td><td>—</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'></td><td class='num'></td><td class='st-open'>OPEN</td></tr><tr><td class='obj'>invoices<span class='note'></span></td><td>on</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>0</td><td class='num'>0</td><td class='st-locked'>closed</td></tr><tr><td class='obj'>messages<span class='note'></span></td><td>on</td><td class='priv'>—</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>0</td><td class='st-ok'>protected</td></tr><tr><td class='obj'>my_tasks<span class='note'>view</span></td><td>—</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'></td><td class='num'></td><td class='st-ok'>protected</td></tr><tr><td class='obj'>products<span class='note'></span></td><td>on</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>50</td><td class='st-review'>review</td></tr><tr><td class='obj'>profiles<span class='note'></span></td><td>OFF</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>0</td><td class='num'>300</td><td class='st-open'>OPEN</td></tr><tr><td class='obj'>reviews<span class='note'></span></td><td>on</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>0</td><td class='st-open'>OPEN</td></tr><tr><td class='obj'>task_stats<span class='note'>materialized view</span></td><td>—</td><td class='priv'>select</td><td class='priv'>select</td><td class='num'></td><td class='num'></td><td class='st-open'>OPEN</td></tr><tr><td class='obj'>tasks<span class='note'></span></td><td>on</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>2</td><td class='num'>1 500</td><td class='st-open'>OPEN</td></tr><tr><td class='obj'>user_emails<span class='note'>view</span></td><td>—</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'></td><td class='num'></td><td class='st-open'>OPEN</td></tr></tbody></table></div>
+  <h2>Critical: data is open to strangers right now</h2>
+<section class="group critical">
+  <header><h3>View exposes auth.users (emails of all users)</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>The view reads Supabase&#x27;s private auth.users table and is available through the API: anyone can download your user list.</div>
+    <div><div class="k">What we do</div>Revoke API access to the view; if the app needs it, return only the caller&#x27;s own row.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">user_emails</span><span class="note">· anon (no login): select, insert, update, delete</span><span class="note">· any signed-in user: select, insert, update, delete</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>SECURITY DEFINER function callable through the API</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>It runs with its owner&#x27;s rights and ignores RLS; the roles shown can call it as an RPC. Without a fixed search_path it can also be hijacked.</div>
+    <div><div class="k">What we do</div>Revoke EXECUTE from anon (and PUBLIC), set search_path = &#x27;&#x27;, and check inside the function who is calling.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">delete_task(bigint)</span><span class="note">· for: anon, authenticated</span><span class="note">· search_path not set</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Policy lets anyone write any row</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>The policy condition is simply “true”: any visitor (anon) or any signed-up user can insert, change or delete rows that belong to others.</div>
+    <div><div class="k">What we do</div>Limit the policy to the row owner, e.g. user_id = (select auth.uid()).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">reviews: anyone can post</span><span class="note">· INSERT</span><span class="note">· for: anon</span></li><li><span class="obj">tasks: anyone can update</span><span class="note">· UPDATE</span><span class="note">· for: authenticated</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Table is open: Row Level Security is off</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Anyone with your anon key — it ships inside your website&#x27;s code — can read and change every row through the Supabase API. No login needed.</div>
+    <div><div class="k">What we do</div>Enable RLS and add policies so each user sees only their own rows (see the fix script).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">profiles</span><span class="note">· anon (no login): select, insert, update, delete</span><span class="note">· any signed-in user: select, insert, update, delete</span><span class="note">· rows: 300</span><span class="note">· sensitive columns: api_key</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Anyone can upload or change files</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>A storage policy with the condition “true” lets visitors upload, overwrite or delete files — free hosting for spam and malware on your account.</div>
+    <div><div class="k">What we do</div>Allow uploads only to signed-in users, into their own folder.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">storage.objects: anyone can upload</span><span class="note">· INSERT</span><span class="note">· for: anon</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Access is decided by user_metadata</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>user_metadata is editable by the user themselves (supabase.auth.updateUser). Anyone can make themselves “admin” and pass this policy.</div>
+    <div><div class="k">What we do</div>Store roles in app_metadata (only the server can set it) and check auth.jwt() -&gt; &#x27;app_metadata&#x27;.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">admin_notes: admins only</span><span class="note">· ALL</span><span class="note">· for: authenticated</span><details><summary>show code</summary><pre>(((auth.jwt() -&gt; &#x27;user_metadata&#x27;::text) -&gt;&gt; &#x27;role&#x27;::text) = &#x27;admin&#x27;::text)</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>View bypasses Row Level Security</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Views run with their owner&#x27;s rights by default, so RLS on the underlying table is skipped: the view shows every user&#x27;s rows.</div>
+    <div><div class="k">What we do</div>ALTER VIEW … SET (security_invoker = true) — then RLS applies to the caller.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">all_tasks</span><span class="note">· anon (no login): select, insert, update, delete</span><span class="note">· any signed-in user: select, insert, update, delete</span><span class="note">· tables: tasks</span></li></ul>
+</section><h2>Review: may be intended, may be a leak</h2>
+<section class="group warning">
+  <header><h3>Materialized view is readable through the API</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>RLS does not apply to materialized views: everything in it is visible to the roles shown.</div>
+    <div><div class="k">What we do</div>Revoke SELECT from anon and authenticated, or move it to a schema the API does not expose.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">task_stats</span><span class="note">· anon (no login): select</span><span class="note">· any signed-in user: select</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Public storage bucket</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>Every file in it can be downloaded by URL without login. Fine for avatars or product images; not for documents.</div>
+    <div><div class="k">What we do</div>Make the bucket private and serve files with signed URLs if they are not meant to be public.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">avatars</span></li><li><span class="obj">contracts</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Readable by everyone, without login</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>The policy lets anyone read every row. Fine for a public catalog — dangerous for anything personal. Marked critical when the table has sensitive columns.</div>
+    <div><div class="k">What we do</div>Confirm the data is meant to be public. If not, restrict the policy; move sensitive columns to an owner-only table.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">products: public catalog</span><span class="note">· SELECT</span><span class="note">· for: anon, authenticated</span></li></ul>
+</section><h2>For information</h2>
+<section class="group info">
+  <header><h3>RLS is on, but there are no policies</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>The table is locked for the API — safe, but the app cannot use it. This is often “fixed” by turning RLS off, which opens the table to everyone.</div>
+    <div><div class="k">What we do</div>If the app needs this table, add policies instead of disabling RLS.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">invoices</span></li></ul>
+</section>
+  <h2>Fix script</h2><p>11 suggested fixes saved to supabase-audit-sb_demo-20261216-161557-fixes.sql. Review them and run in the SQL editor — test the app afterwards.</p>
+  <h2>What was checked and what was not</h2><ul class="coverage"><li>Database: 11 objects in the API schemas (public), their RLS, policies and role privileges; storage buckets and policies; SECURITY DEFINER functions.</li><li>Not checked: your app&#x27;s code (keys in the frontend, service_role key leaks), Edge Functions, Auth settings (sign-up, email confirmation), other schemas exposed in API settings.</li><li>The audit only read the database: nothing was changed, no rows were copied.</li></ul>
+  
+  <footer>m2p 0.1.0</footer>
+</main></body></html>
