@@ -20,7 +20,7 @@ h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2
 .card .l { color: var(--muted); font-size: 13px; }
 .card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
 .verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
-.verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict.low { border-left-color: #1b7f3b; } .verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
 .verdict b { font-size: 17px; }
 ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
 .promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
@@ -34,7 +34,7 @@ ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.cov
 ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
 ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
 code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
-.obj { font-weight: 600; overflow-wrap: anywhere; }
+.obj { font-weight: 600; overflow-wrap: anywhere; } .obj span { overflow-wrap: normal; } .meta { overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; border-radius: 10px; }
 .cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
 .note { color: var(--muted); margin-left: 6px; }
@@ -49,19 +49,26 @@ th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-s
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); }
 footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
-@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } }
-@media print { body { background:#fff; } details { display:none; } }
+.ready { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); }
+.ready b.big { font-size: 17px; } .ready p { margin: 8px 0 0; } .ready ul { margin: 8px 0 0; padding-left: 20px; } .ready li { margin: 3px 0; }
+.bars { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; font-size: 14px; }
+.bar .t { border-left: 1px solid var(--line); } .bar .v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; min-width: 2px; background: #2a78d6; border-radius: 0 4px 4px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } .bar { grid-template-columns: 105px 1fr 92px; gap: 8px; font-size: 13px; } }
+@media print { body { background:#fff; } details { display:none; }
+  .group, .card, .verdict, .promo, .ready, .bars, tr { break-inside: avoid; } h2, .group > header { break-after: avoid; } }
 </style>
 </head>
 <body>
 <main>
   <h1>PostgreSQL 18 upgrade readiness check</h1>
   <p class="meta">Database: <b>crm</b> ·
-     Audited at: <b>2026-12-16 14:15 UTC</b> ·
-     Duration: <b>4.0 s</b></p>
+     Audited at: <b>2026-12-19 18:10 UTC</b> ·
+     Duration: <b>5.3 s</b></p>
   <div class="cards"><div class="card "><div class="n">13.23 → 18</div><div class="l">Upgrade path</div></div><div class="card critical"><div class="n">21</div><div class="l">Critical</div></div><div class="card warning"><div class="n">5</div><div class="l">Needs a decision</div></div><div class="card info"><div class="n">4</div><div class="l">For information</div></div></div>
   <div class="verdict high"><b>✗ Not ready: fix the critical items first</b><br>
-    <span class="note" style="margin:0">Upgrade rehearsal: A copy was loaded into PostgreSQL 18.7: 5 of 5 tables match, 25 005 rows, 5 load errors, 3.9 s.</span></div>
+    <span class="note" style="margin:0">Upgrade rehearsal: A copy was loaded into PostgreSQL 18.7: 5 of 5 tables match, 25 005 rows, 5 load errors, 5.2 s.</span></div>
   <h2>Critical: without a fix, the upgrade breaks the database or the application</h2>
 <section class="group critical">
   <header><h3>pg_upgrade: column of type aclitem</h3><span class="badge">1</span></header>
@@ -224,7 +231,7 @@ maintenance_io_concurrency: 10 → 16 (18)</pre></details></li></ul>
   <ul class="objs"><li><span class="obj">crm</span><span class="note">· 13 → 18</span></li></ul>
 </section>
   
-  <footer>The audit was read-only: the source database was not modified.<br>m2p 0.1.0</footer>
+  <footer>The audit was read-only: the source database was not modified.<br>m2p 0.5.0</footer>
 </main>
 </body>
 </html>

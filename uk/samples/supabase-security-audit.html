@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аудит безпеки Supabase (beta) — sb_demo</title>
+<style>
+:root { --crit:#b3261e; --crit-bg:#fdecea; --warn:#8a5300; --warn-bg:#fff4e0; --info:#1d5fa8; --info-bg:#e9f1fb;
+        --text:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.meta { color: var(--muted); margin: 0 0 24px; }
+.meta b { color: var(--text); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .l { color: var(--muted); font-size: 13px; }
+.card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
+.verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
+.verdict.low { border-left-color: #1b7f3b; } .verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict b { font-size: 17px; }
+ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
+.promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
+.group { background:#fff; border:1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.group > header { padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+.group.critical > header { background: var(--crit-bg); } .group.warning > header { background: var(--warn-bg); } .group.info > header { background: var(--info-bg); }
+.group h3 { margin:0; font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background:#fff; border:1px solid var(--line); color: var(--muted); }
+.explain { padding: 10px 16px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.explain div { font-size: 14px; } .explain .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
+ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
+code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+.obj { font-weight: 600; overflow-wrap: anywhere; } .obj span { overflow-wrap: normal; } .meta { overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; border-radius: 10px; }
+.cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
+.note { color: var(--muted); margin-left: 6px; }
+.samples { margin-top: 4px; display:flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.samples span.k { color: var(--muted); font-size: 12px; }
+.samples code { background: var(--bg); border:1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+details summary { cursor: pointer; color: var(--info); font-size: 13px; margin-top: 4px; }
+pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px; overflow:auto; font-size: 12px; white-space: pre-wrap; }
+table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+.ready { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); }
+.ready b.big { font-size: 17px; } .ready p { margin: 8px 0 0; } .ready ul { margin: 8px 0 0; padding-left: 20px; } .ready li { margin: 3px 0; }
+.bars { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; font-size: 14px; }
+.bar .t { border-left: 1px solid var(--line); } .bar .v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; min-width: 2px; background: #2a78d6; border-radius: 0 4px 4px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } .bar { grid-template-columns: 105px 1fr 92px; gap: 8px; font-size: 13px; } }
+@media print { body { background:#fff; } details { display:none; }
+  .group, .card, .verdict, .promo, .ready, .bars, tr { break-inside: avoid; } h2, .group > header { break-after: avoid; } }
+
+.st-open { color: var(--crit); font-weight: 700; } .st-review { color: var(--warn); font-weight: 600; }
+.st-locked, .st-ok { color: #1e7a3c; } td.priv { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.verdict.exposed { border-left-color: var(--crit); } .verdict.review { border-left-color: var(--warn); } .verdict.ok { border-left-color: #1e7a3c; }
+</style></head>
+<body><main>
+  <h1>Аудит безпеки Supabase (beta)</h1>
+  <p class="meta">База: <b>sb_demo</b> · PostgreSQL <b>17.12</b> ·
+     Перевірено: <b>2026-12-19 18:10 UTC</b> · Тривалість: <b>0.0 с</b></p>
+  <div class="cards"><div class="card critical"><div class="n">7 / 11</div><div class="l">Що відкриває API</div></div><div class="card critical"><div class="n">8</div><div class="l">Критично</div></div><div class="card warning"><div class="n">4</div><div class="l">Потрібне рішення</div></div><div class="card info"><div class="n">1</div><div class="l">До відома</div></div></div>
+  <div class="verdict exposed"><b>Дані відкриті: негайно виправте критичні пункти</b></div>
+  <h2>Що відкриває API</h2>
+  <div class="scroll"><table><thead><tr><th>Об’єкт</th><th>RLS</th>
+<th>Без входу (anon)</th><th>Після входу</th><th>Політики</th>
+<th>Рядки</th><th>Стан</th></tr></thead><tbody><tr><td class='obj'>admin_notes<span class='note'></span></td><td>увімкнено</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>1</td><td class='st-open'>ВІДКРИТО</td></tr><tr><td class='obj'>all_tasks<span class='note'>view</span></td><td>—</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'></td><td class='num'></td><td class='st-open'>ВІДКРИТО</td></tr><tr><td class='obj'>invoices<span class='note'></span></td><td>увімкнено</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>0</td><td class='num'>0</td><td class='st-locked'>закрито</td></tr><tr><td class='obj'>messages<span class='note'></span></td><td>увімкнено</td><td class='priv'>—</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>0</td><td class='st-ok'>захищено</td></tr><tr><td class='obj'>my_tasks<span class='note'>view</span></td><td>—</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'></td><td class='num'></td><td class='st-ok'>захищено</td></tr><tr><td class='obj'>products<span class='note'></span></td><td>увімкнено</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>50</td><td class='st-review'>переглянути</td></tr><tr><td class='obj'>profiles<span class='note'></span></td><td>ВИМКНЕНО</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>0</td><td class='num'>300</td><td class='st-open'>ВІДКРИТО</td></tr><tr><td class='obj'>reviews<span class='note'></span></td><td>увімкнено</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>1</td><td class='num'>0</td><td class='st-open'>ВІДКРИТО</td></tr><tr><td class='obj'>task_stats<span class='note'>materialized view</span></td><td>—</td><td class='priv'>select</td><td class='priv'>select</td><td class='num'></td><td class='num'></td><td class='st-open'>ВІДКРИТО</td></tr><tr><td class='obj'>tasks<span class='note'></span></td><td>увімкнено</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'>2</td><td class='num'>1 500</td><td class='st-open'>ВІДКРИТО</td></tr><tr><td class='obj'>user_emails<span class='note'>view</span></td><td>—</td><td class='priv'>select, insert, update, delete</td><td class='priv'>select, insert, update, delete</td><td class='num'></td><td class='num'></td><td class='st-open'>ВІДКРИТО</td></tr></tbody></table></div>
+  <h2>Критично: дані зараз відкриті стороннім</h2>
+<section class="group critical">
+  <header><h3>View відкриває auth.users (email усіх користувачів)</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>View читає закриту таблицю Supabase auth.users і доступне через API: будь-хто може завантажити список ваших користувачів.</div>
+    <div><div class="k">Що робимо</div>Закрити доступ до view через API; якщо воно потрібне застосунку, віддавати лише власний рядок користувача.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">user_emails</span><span class="note">· anon (без входу): select, insert, update, delete</span><span class="note">· будь-хто після входу: select, insert, update, delete</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Функцію SECURITY DEFINER можна викликати через API</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Вона працює з правами власника й не зважає на RLS; указані ролі можуть викликати її як RPC. Без закріпленого search_path її ще й можна підмінити.</div>
+    <div><div class="k">Що робимо</div>Забрати EXECUTE в anon (і PUBLIC), задати search_path = &#x27;&#x27; і перевіряти всередині функції, хто її викликає.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">delete_task(bigint)</span><span class="note">· для: anon, authenticated</span><span class="note">· search_path не задано</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Політика дозволяє будь-кому змінювати будь-які рядки</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Умова політики — просто «true»: будь-який відвідувач (anon) або зареєстрований користувач може додавати, змінювати й видаляти чужі рядки.</div>
+    <div><div class="k">Що робимо</div>Обмежити політику власником рядка, наприклад user_id = (select auth.uid()).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">reviews: anyone can post</span><span class="note">· INSERT</span><span class="note">· для: anon</span></li><li><span class="obj">tasks: anyone can update</span><span class="note">· UPDATE</span><span class="note">· для: authenticated</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Таблиця відкрита: Row Level Security вимкнено</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Будь-хто з вашим anon-ключем (а він лежить у коді сайту) може прочитати й змінити кожен рядок через API Supabase. Входити не потрібно.</div>
+    <div><div class="k">Що робимо</div>Увімкнути RLS і додати політики, щоб користувач бачив лише свої рядки (див. скрипт виправлень).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">profiles</span><span class="note">· anon (без входу): select, insert, update, delete</span><span class="note">· будь-хто після входу: select, insert, update, delete</span><span class="note">· рядків: 300</span><span class="note">· чутливі колонки: api_key</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Будь-хто може завантажувати або змінювати файли</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Політика сховища з умовою «true» дозволяє відвідувачам завантажувати, перезаписувати й видаляти файли: безкоштовний хостинг для спаму та вірусів за ваш рахунок.</div>
+    <div><div class="k">Що робимо</div>Дозволити завантаження лише тим, хто увійшов, і лише у власну теку.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">storage.objects: anyone can upload</span><span class="note">· INSERT</span><span class="note">· для: anon</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Доступ визначається за user_metadata</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>user_metadata користувач змінює сам (supabase.auth.updateUser). Будь-хто може зробити себе «адміном» і пройти цю політику.</div>
+    <div><div class="k">Що робимо</div>Зберігати ролі в app_metadata (його змінює лише сервер) і перевіряти auth.jwt() -&gt; &#x27;app_metadata&#x27;.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">admin_notes: admins only</span><span class="note">· ALL</span><span class="note">· для: authenticated</span><details><summary>показати код</summary><pre>(((auth.jwt() -&gt; &#x27;user_metadata&#x27;::text) -&gt;&gt; &#x27;role&#x27;::text) = &#x27;admin&#x27;::text)</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>View обходить Row Level Security</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>За замовчуванням view працює з правами власника, тому RLS таблиці під ним не діє: видно рядки всіх користувачів.</div>
+    <div><div class="k">Що робимо</div>ALTER VIEW … SET (security_invoker = true) — тоді RLS діятиме для того, хто питає.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">all_tasks</span><span class="note">· anon (без входу): select, insert, update, delete</span><span class="note">· будь-хто після входу: select, insert, update, delete</span><span class="note">· таблиць: tasks</span></li></ul>
+</section><h2>Переглянути: можливо, так задумано, а можливо, це витік</h2>
+<section class="group warning">
+  <header><h3>Матеріалізоване view можна прочитати через API</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>RLS не діє на матеріалізовані view: увесь вміст бачать указані ролі.</div>
+    <div><div class="k">Що робимо</div>Забрати SELECT в anon і authenticated або перенести view у схему, якої API не показує.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">task_stats</span><span class="note">· anon (без входу): select</span><span class="note">· будь-хто після входу: select</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Публічне сховище файлів</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Будь-який файл можна завантажити за посиланням без входу. Для аватарів чи фото товарів це нормально, для документів — ні.</div>
+    <div><div class="k">Що робимо</div>Якщо файли не мають бути публічними, зробити сховище закритим і видавати підписані посилання.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">avatars</span></li><li><span class="obj">contracts</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Читати можуть усі, без входу</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Політика дозволяє будь-кому читати всі рядки. Для відкритого каталогу це нормально, для особистих даних — небезпечно. Якщо в таблиці є чутливі колонки, пункт позначено як критичний.</div>
+    <div><div class="k">Що робимо</div>Переконатися, що дані справді мають бути публічними. Якщо ні, обмежити політику, а чутливі колонки винести в таблицю, доступну лише власнику.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">products: public catalog</span><span class="note">· SELECT</span><span class="note">· для: anon, authenticated</span></li></ul>
+</section><h2>До відома</h2>
+<section class="group info">
+  <header><h3>RLS увімкнено, але політик немає</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Таблиця закрита для API: це безпечно, але застосунок її не бачить. Часто це «лагодять» вимкненням RLS і відкривають таблицю всім.</div>
+    <div><div class="k">Що робимо</div>Якщо таблиця потрібна застосунку, додати політики, а не вимикати RLS.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">invoices</span></li></ul>
+</section>
+  <h2>Скрипт виправлень</h2><p>Запропоновані виправлення (11) збережено у supabase-audit-fixes.sql. Перегляньте їх і запустіть у SQL editor, потім перевірте застосунок.</p>
+  <h2>Що перевірено, а що ні</h2><ul class="coverage"><li>База: об’єктів у схемах API (public) — 11, їхні RLS, політики та права ролей; сховища файлів і їхні політики; функції SECURITY DEFINER.</li><li>Не перевірялося: код вашого застосунку (ключі у фронтенді, витік service_role), Edge Functions, налаштування входу (реєстрація, підтвердження email), інші схеми, відкриті в налаштуваннях API.</li><li>Аудит лише читав базу: нічого не змінено, жодного рядка не скопійовано.</li></ul>
+  
+  <footer>m2p 0.5.0</footer>
+</main></body></html>

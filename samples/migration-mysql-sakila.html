@@ -20,7 +20,7 @@ h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2
 .card .l { color: var(--muted); font-size: 13px; }
 .card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
 .verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
-.verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict.low { border-left-color: #1b7f3b; } .verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
 .verdict b { font-size: 17px; }
 ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
 .promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
@@ -34,7 +34,7 @@ ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.cov
 ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
 ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
 code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
-.obj { font-weight: 600; overflow-wrap: anywhere; }
+.obj { font-weight: 600; overflow-wrap: anywhere; } .obj span { overflow-wrap: normal; } .meta { overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; border-radius: 10px; }
 .cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
 .note { color: var(--muted); margin-left: 6px; }
@@ -49,24 +49,33 @@ th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-s
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); }
 footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
-@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } }
-@media print { body { background:#fff; } details { display:none; } }
+.ready { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); }
+.ready b.big { font-size: 17px; } .ready p { margin: 8px 0 0; } .ready ul { margin: 8px 0 0; padding-left: 20px; } .ready li { margin: 3px 0; }
+.bars { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; font-size: 14px; }
+.bar .t { border-left: 1px solid var(--line); } .bar .v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; min-width: 2px; background: #2a78d6; border-radius: 0 4px 4px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } .bar { grid-template-columns: 105px 1fr 92px; gap: 8px; font-size: 13px; } }
+@media print { body { background:#fff; } details { display:none; }
+  .group, .card, .verdict, .promo, .ready, .bars, tr { break-inside: avoid; } h2, .group > header { break-after: avoid; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Migration report: MySQL/MariaDB → PostgreSQL</h1>
   <p class="meta">From: <b>mysql://app@127.0.0.1:3307/sakila</b> (MySQL 8.0.46) ·
-     To: <b>postgresql://app:***@127.0.0.1:5433/s_my_sakila</b> · <b>2026-12-16 14:15 UTC</b></p>
-  <div class="cards"><div class="card "><div class="n">16 / 16</div><div class="l">Tables verified</div></div><div class="card "><div class="n">47 268</div><div class="l">Rows</div></div><div class="card "><div class="n">6.5 MB</div><div class="l">Size</div></div><div class="card "><div class="n">2.8 s</div><div class="l">Duration</div></div></div>
+     To: <b>postgresql://app:***@127.0.0.1:5433/sakila</b> · <b>2026-12-19 18:10 UTC</b></p>
+  <div class="cards"><div class="card "><div class="n">16 / 16</div><div class="l">Tables verified</div></div><div class="card "><div class="n">47 268</div><div class="l">Rows</div></div><div class="card "><div class="n">≈6.5 MB</div><div class="l">Size</div></div><div class="card "><div class="n">4.2 s</div><div class="l">Duration</div></div></div>
   <div class="verdict low"><b>✓ Migration complete: data in every table matches the source</b><br>
     <span class="note" style="margin:0">Every column of every row was verified with checksums, accounting for the changes listed below.</span></div>
+  
+  <h2>Where the time went</h2><div class="bars"><div class="bar" title="Data check: under 1 s · 7%"><span>Data check</span><span class="t"><i style="width:13.5%"></i></span><span class="v">under 1 s · 7%</span></div><div class="bar" title="Copying: 2 s · 35%"><span>Copying</span><span class="t"><i style="width:70.3%"></i></span><span class="v">2 s · 35%</span></div><div class="bar" title="Indexes and keys: under 1 s · 9%"><span>Indexes and keys</span><span class="t"><i style="width:17.1%"></i></span><span class="v">under 1 s · 9%</span></div><div class="bar" title="Verification: 2 s · 50%"><span>Verification</span><span class="t"><i style="width:100.0%"></i></span><span class="v">2 s · 50%</span></div></div><p class="note" style="margin:8px 0 0">Copy speed: 30 300 rows per second.</p>
   <h2>Tables</h2>
   
 <div class="scroll"><table>
   <thead><tr><th>Table</th><th>Source rows</th><th>PostgreSQL rows</th>
   <th>Verification</th><th>Copy time</th></tr></thead>
-  <tbody><tr><td class='obj'>actor</td><td class='num'>200</td><td class='num'>200</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>address</td><td class='num'>603</td><td class='num'>603</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.05 s</td></tr><tr><td class='obj'>category</td><td class='num'>16</td><td class='num'>16</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>city</td><td class='num'>600</td><td class='num'>600</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>country</td><td class='num'>109</td><td class='num'>109</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>customer</td><td class='num'>599</td><td class='num'>599</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>film</td><td class='num'>1 000</td><td class='num'>1 000</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>film_actor</td><td class='num'>5 462</td><td class='num'>5 462</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.08 s</td></tr><tr><td class='obj'>film_category</td><td class='num'>1 000</td><td class='num'>1 000</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.08 s</td></tr><tr><td class='obj'>film_text</td><td class='num'>1 000</td><td class='num'>1 000</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.05 s</td></tr><tr><td class='obj'>inventory</td><td class='num'>4 581</td><td class='num'>4 581</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.08 s</td></tr><tr><td class='obj'>language</td><td class='num'>6</td><td class='num'>6</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>payment</td><td class='num'>16 044</td><td class='num'>16 044</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.22 s</td></tr><tr><td class='obj'>rental</td><td class='num'>16 044</td><td class='num'>16 044</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.25 s</td></tr><tr><td class='obj'>staff</td><td class='num'>2</td><td class='num'>2</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>store</td><td class='num'>2</td><td class='num'>2</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr></tbody>
+  <tbody><tr><td class='obj'>actor</td><td class='num'>200</td><td class='num'>200</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>address</td><td class='num'>603</td><td class='num'>603</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>category</td><td class='num'>16</td><td class='num'>16</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>city</td><td class='num'>600</td><td class='num'>600</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>country</td><td class='num'>109</td><td class='num'>109</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>customer</td><td class='num'>599</td><td class='num'>599</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.05 s</td></tr><tr><td class='obj'>film</td><td class='num'>1 000</td><td class='num'>1 000</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.08 s</td></tr><tr><td class='obj'>film_actor</td><td class='num'>5 462</td><td class='num'>5 462</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.12 s</td></tr><tr><td class='obj'>film_category</td><td class='num'>1 000</td><td class='num'>1 000</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>film_text</td><td class='num'>1 000</td><td class='num'>1 000</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>inventory</td><td class='num'>4 581</td><td class='num'>4 581</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.09 s</td></tr><tr><td class='obj'>language</td><td class='num'>6</td><td class='num'>6</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>payment</td><td class='num'>16 044</td><td class='num'>16 044</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.39 s</td></tr><tr><td class='obj'>rental</td><td class='num'>16 044</td><td class='num'>16 044</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.44 s</td></tr><tr><td class='obj'>staff</td><td class='num'>2</td><td class='num'>2</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.06 s</td></tr><tr><td class='obj'>store</td><td class='num'>2</td><td class='num'>2</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr></tbody>
 </table></div>
   <h2>What changed during migration</h2><p class="empty">Nothing found.</p>
   <h2>Schema decisions</h2>
@@ -95,22 +104,153 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <div class="explain"><div>Queries using FIND_IN_SET must be rewritten.</div></div>
   <ul class="objs"><li><span class="obj">film.special_features</span></li></ul>
 </section>
-  <h2>To migrate manually</h2><p class="note" style="margin:0">The source code of these objects is saved to migration-sakila-20261216-161540-manual.sql.</p>
-<section class="group warning">
-  <header><h3>Object code is hidden from this account</h3><span class="badge">1</span></header>
-  <div class="explain">
-    <div><div class="k">Why it matters</div>The server does not show the code of these views, routines or triggers to the account m2p runs as (usually another user created them). Without the code they cannot be checked or rewritten for PostgreSQL: the manual-work file will contain a placeholder instead.</div>
-    <div><div class="k">What we do</div>Run m2p as the objects&#x27; owner or an admin, or grant the privileges below, and run again. Data is not affected: tables migrate without these privileges.</div>
-  </div>
-  <ul class="objs"><li><span class="obj">film_in_stock, film_not_in_stock, get_customer_balance, inventory_held_by_customer, inventory_in_stock, rewards_report</span><span class="note">· grant (replace user with your account): GRANT SHOW_ROUTINE ON *.* TO &#x27;user&#x27;@&#x27;%&#x27;; GRANT SHOW VIEW, TRIGGER ON `sakila`.* TO &#x27;user&#x27;@&#x27;%&#x27;;</span></li></ul>
-</section>
+  <h2>To migrate manually</h2><p class="note" style="margin:0">The source code of these objects is saved to migration-sakila-manual.sql.</p>
 <section class="group warning">
   <header><h3>Stored procedure or function</h3><span class="badge">6</span></header>
   <div class="explain">
     <div><div class="k">Why it matters</div>MySQL routine code is not migrated automatically.</div>
     <div><div class="k">What we do</div>Rewrite in PL/pgSQL.</div>
   </div>
-  <ul class="objs"><li><span class="obj">film_in_stock</span><span class="note">· PROCEDURE</span><span class="note">· code hidden by the server: the user needs SHOW_ROUTINE / SHOW VIEW privileges</span></li><li><span class="obj">film_not_in_stock</span><span class="note">· PROCEDURE</span><span class="note">· code hidden by the server: the user needs SHOW_ROUTINE / SHOW VIEW privileges</span></li><li><span class="obj">get_customer_balance</span><span class="note">· FUNCTION</span><span class="note">· code hidden by the server: the user needs SHOW_ROUTINE / SHOW VIEW privileges</span></li><li><span class="obj">inventory_held_by_customer</span><span class="note">· FUNCTION</span><span class="note">· code hidden by the server: the user needs SHOW_ROUTINE / SHOW VIEW privileges</span></li><li><span class="obj">inventory_in_stock</span><span class="note">· FUNCTION</span><span class="note">· code hidden by the server: the user needs SHOW_ROUTINE / SHOW VIEW privileges</span></li><li><span class="obj">rewards_report</span><span class="note">· PROCEDURE</span><span class="note">· code hidden by the server: the user needs SHOW_ROUTINE / SHOW VIEW privileges</span></li></ul>
+  <ul class="objs"><li><span class="obj">film_in_stock</span><span class="note">· PROCEDURE</span><details><summary>show code</summary><pre>BEGIN
+     SELECT inventory_id
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND inventory_in_stock(inventory_id);
+
+     SELECT COUNT(*)
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND inventory_in_stock(inventory_id)
+     INTO p_film_count;
+END</pre></details></li><li><span class="obj">film_not_in_stock</span><span class="note">· PROCEDURE</span><details><summary>show code</summary><pre>BEGIN
+     SELECT inventory_id
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND NOT inventory_in_stock(inventory_id);
+
+     SELECT COUNT(*)
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND NOT inventory_in_stock(inventory_id)
+     INTO p_film_count;
+END</pre></details></li><li><span class="obj">get_customer_balance</span><span class="note">· FUNCTION</span><details><summary>show code</summary><pre>BEGIN
+
+       
+       
+       
+       
+       
+       
+
+  DECLARE v_rentfees DECIMAL(5,2); 
+  DECLARE v_overfees INTEGER;      
+  DECLARE v_payments DECIMAL(5,2); 
+
+  SELECT IFNULL(SUM(film.rental_rate),0) INTO v_rentfees
+    FROM film, inventory, rental
+    WHERE film.film_id = inventory.film_id
+      AND inventory.inventory_id = rental.inventory_id
+      AND rental.rental_date &lt;= p_effective_date
+      AND rental.customer_id = p_customer_id;
+
+  SELECT IFNULL(SUM(IF((TO_DAYS(rental.return_date) - TO_DAYS(rental.rental_date)) &gt; film.rental_duration,
+        ((TO_DAYS(rental.return_date) - TO_DAYS(rental.rental_date)) - film.rental_duration),0)),0) INTO v_overfees
+    FROM rental, inventory, film
+    WHERE film.film_id = inventory.film_id
+      AND inventory.inventory_id = rental.inventory_id
+      AND rental.rental_date &lt;= p_effective_date
+      AND rental.customer_id = p_customer_id;
+
+
+  SELECT IFNULL(SUM(payment.amount),0) INTO v_payments
+    FROM payment
+
+    WHERE payment.payment_date &lt;= p_effective_date
+    AND payment.customer_id = p_customer_id;
+
+  RETURN v_rentfees + v_overfees - v_payments;
+END</pre></details></li><li><span class="obj">inventory_held_by_customer</span><span class="note">· FUNCTION</span><details><summary>show code</summary><pre>BEGIN
+  DECLARE v_customer_id INT;
+  DECLARE EXIT HANDLER FOR NOT FOUND RETURN NULL;
+
+  SELECT customer_id INTO v_customer_id
+  FROM rental
+  WHERE return_date IS NULL
+  AND inventory_id = p_inventory_id;
+
+  RETURN v_customer_id;
+END</pre></details></li><li><span class="obj">inventory_in_stock</span><span class="note">· FUNCTION</span><details><summary>show code</summary><pre>BEGIN
+    DECLARE v_rentals INT;
+    DECLARE v_out     INT;
+
+    
+    
+
+    SELECT COUNT(*) INTO v_rentals
+    FROM rental
+    WHERE inventory_id = p_inventory_id;
+
+    IF v_rentals = 0 THEN
+      RETURN TRUE;
+    END IF;
+
+    SELECT COUNT(rental_id) INTO v_out
+    FROM inventory LEFT JOIN rental USING(inventory_id)
+    WHERE inventory.inventory_id = p_inventory_id
+    AND rental.return_date IS NULL;
+
+    IF v_out &gt; 0 THEN
+      RETURN FALSE;
+    ELSE
+      RETURN TRUE;
+    END IF;
+END</pre></details></li><li><span class="obj">rewards_report</span><span class="note">· PROCEDURE</span><details><summary>show code</summary><pre>proc: BEGIN
+
+    DECLARE last_month_start DATE;
+    DECLARE last_month_end DATE;
+
+    
+    IF min_monthly_purchases = 0 THEN
+        SELECT &#x27;Minimum monthly purchases parameter must be &gt; 0&#x27;;
+        LEAVE proc;
+    END IF;
+    IF min_dollar_amount_purchased = 0.00 THEN
+        SELECT &#x27;Minimum monthly dollar amount purchased parameter must be &gt; $0.00&#x27;;
+        LEAVE proc;
+    END IF;
+
+    
+    SET last_month_start = DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH);
+    SET last_month_start = STR_TO_DATE(CONCAT(YEAR(last_month_start),&#x27;-&#x27;,MONTH(last_month_start),&#x27;-01&#x27;),&#x27;%Y-%m-%d&#x27;);
+    SET last_month_end = LAST_DAY(last_month_start);
+
+    
+    CREATE TEMPORARY TABLE tmpCustomer (customer_id SMALLINT UNSIGNED NOT NULL PRIMARY KEY);
+
+    
+    INSERT INTO tmpCustomer (customer_id)
+    SELECT p.customer_id
+    FROM payment AS p
+    WHERE DATE(p.payment_date) BETWEEN last_month_start AND last_month_end
+    GROUP BY customer_id
+    HAVING SUM(p.amount) &gt; min_dollar_amount_purchased
+    AND COUNT(customer_id) &gt; min_monthly_purchases;
+
+    
+    SELECT COUNT(*) FROM tmpCustomer INTO count_rewardees;
+
+    
+    SELECT c.*
+    FROM tmpCustomer AS t
+    INNER JOIN customer AS c ON t.customer_id = c.customer_id;
+
+    
+    DROP TABLE tmpCustomer;
+END</pre></details></li></ul>
 </section>
 <section class="group warning">
   <header><h3>Trigger</h3><span class="badge">6</span></header>
@@ -142,7 +282,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   </div>
   <ul class="objs"><li><span class="obj">actor_info</span><details><summary>show code</summary><pre>select `a`.`actor_id` AS `actor_id`,`a`.`first_name` AS `first_name`,`a`.`last_name` AS `last_name`,group_concat(distinct concat(`c`.`name`,&#x27;: &#x27;,(select group_concat(`f`.`title` order by `f`.`title` ASC separator &#x27;, &#x27;) from ((`sakila`.`film` `f` join `sakila`.`film_category` `fc` on((`f`.`film_id` = `fc`.`film_id`))) join `sakila`.`film_actor` `fa` on((`f`.`film_id` = `fa`.`film_id`))) where ((`fc`.`category_id` = `c`.`category_id`) and (`fa`.`actor_id` = `a`.`actor_id`)))) order by `c`.`name` ASC separator &#x27;; &#x27;) AS `film_info` from (((`sakila`.`actor` `a` left join `sakila`.`film_actor` `fa` on((`a`.`actor_id` = `fa`.`actor_id`))) left join `sakila`.`film_category` `fc` on((`fa`.`film_id` = `fc`.`film_id`))) left join `sakila`.`category` `c` on((`fc`.`category_id` = `c`.`category_id`))) group by `a`.`actor_id`,`a`.`first_name`,`a`.`last_name`</pre></details></li><li><span class="obj">customer_list</span><details><summary>show code</summary><pre>select `cu`.`customer_id` AS `ID`,concat(`cu`.`first_name`,&#x27; &#x27;,`cu`.`last_name`) AS `name`,`a`.`address` AS `address`,`a`.`postal_code` AS `zip code`,`a`.`phone` AS `phone`,`sakila`.`city`.`city` AS `city`,`sakila`.`country`.`country` AS `country`,if(`cu`.`active`,&#x27;active&#x27;,&#x27;&#x27;) AS `notes`,`cu`.`store_id` AS `SID` from (((`sakila`.`customer` `cu` join `sakila`.`address` `a` on((`cu`.`address_id` = `a`.`address_id`))) join `sakila`.`city` on((`a`.`city_id` = `sakila`.`city`.`city_id`))) join `sakila`.`country` on((`sakila`.`city`.`country_id` = `sakila`.`country`.`country_id`)))</pre></details></li><li><span class="obj">film_list</span><details><summary>show code</summary><pre>select `sakila`.`film`.`film_id` AS `FID`,`sakila`.`film`.`title` AS `title`,`sakila`.`film`.`description` AS `description`,`sakila`.`category`.`name` AS `category`,`sakila`.`film`.`rental_rate` AS `price`,`sakila`.`film`.`length` AS `length`,`sakila`.`film`.`rating` AS `rating`,group_concat(concat(`sakila`.`actor`.`first_name`,&#x27; &#x27;,`sakila`.`actor`.`last_name`) separator &#x27;, &#x27;) AS `actors` from ((((`sakila`.`film` left join `sakila`.`film_category` on((`sakila`.`film_category`.`film_id` = `sakila`.`film`.`film_id`))) left join `sakila`.`category` on((`sakila`.`category`.`category_id` = `sakila`.`film_category`.`category_id`))) left join `sakila`.`film_actor` on((`sakila`.`film`.`film_id` = `sakila`.`film_actor`.`film_id`))) left join `sakila`.`actor` on((`sakila`.`film_actor`.`actor_id` = `sakila`.`actor`.`actor_id`))) group by `sakila`.`film`.`film_id`,`sakila`.`category`.`name`</pre></details></li><li><span class="obj">nicer_but_slower_film_list</span><details><summary>show code</summary><pre>select `sakila`.`film`.`film_id` AS `FID`,`sakila`.`film`.`title` AS `title`,`sakila`.`film`.`description` AS `description`,`sakila`.`category`.`name` AS `category`,`sakila`.`film`.`rental_rate` AS `price`,`sakila`.`film`.`length` AS `length`,`sakila`.`film`.`rating` AS `rating`,group_concat(concat(concat(upper(substr(`sakila`.`actor`.`first_name`,1,1)),lower(substr(`sakila`.`actor`.`first_name`,2,length(`sakila`.`actor`.`first_name`))),&#x27; &#x27;,concat(upper(substr(`sakila`.`actor`.`last_name`,1,1)),lower(substr(`sakila`.`actor`.`last_name`,2,length(`sakila`.`actor`.`last_name`)))))) separator &#x27;, &#x27;) AS `actors` from ((((`sakila`.`film` left join `sakila`.`film_category` on((`sakila`.`film_category`.`film_id` = `sakila`.`film`.`film_id`))) left join `sakila`.`category` on((`sakila`.`category`.`category_id` = `sakila`.`film_category`.`category_id`))) left join `sakila`.`film_actor` on((`sakila`.`film`.`film_id` = `sakila`.`film_actor`.`film_id`))) left join `sakila`.`actor` on((`sakila`.`film_actor`.`actor_id` = `sakila`.`actor`.`actor_id`))) group by `sakila`.`film`.`film_id`,`sakila`.`category`.`name`</pre></details></li><li><span class="obj">sales_by_film_category</span><details><summary>show code</summary><pre>select `c`.`name` AS `category`,sum(`p`.`amount`) AS `total_sales` from (((((`sakila`.`payment` `p` join `sakila`.`rental` `r` on((`p`.`rental_id` = `r`.`rental_id`))) join `sakila`.`inventory` `i` on((`r`.`inventory_id` = `i`.`inventory_id`))) join `sakila`.`film` `f` on((`i`.`film_id` = `f`.`film_id`))) join `sakila`.`film_category` `fc` on((`f`.`film_id` = `fc`.`film_id`))) join `sakila`.`category` `c` on((`fc`.`category_id` = `c`.`category_id`))) group by `c`.`name` order by `total_sales` desc</pre></details></li><li><span class="obj">sales_by_store</span><details><summary>show code</summary><pre>select concat(`c`.`city`,&#x27;,&#x27;,`cy`.`country`) AS `store`,concat(`m`.`first_name`,&#x27; &#x27;,`m`.`last_name`) AS `manager`,sum(`p`.`amount`) AS `total_sales` from (((((((`sakila`.`payment` `p` join `sakila`.`rental` `r` on((`p`.`rental_id` = `r`.`rental_id`))) join `sakila`.`inventory` `i` on((`r`.`inventory_id` = `i`.`inventory_id`))) join `sakila`.`store` `s` on((`i`.`store_id` = `s`.`store_id`))) join `sakila`.`address` `a` on((`s`.`address_id` = `a`.`address_id`))) join `sakila`.`city` `c` on((`a`.`city_id` = `c`.`city_id`))) join `sakila`.`country` `cy` on((`c`.`country_id` = `cy`.`country_id`))) join `sakila`.`staff` `m` on((`s`.`manager_staff_id` = `m`.`staff_id`))) group by `s`.`store_id` order by `cy`.`country`,`c`.`city`</pre></details></li><li><span class="obj">staff_list</span><details><summary>show code</summary><pre>select `s`.`staff_id` AS `ID`,concat(`s`.`first_name`,&#x27; &#x27;,`s`.`last_name`) AS `name`,`a`.`address` AS `address`,`a`.`postal_code` AS `zip code`,`a`.`phone` AS `phone`,`sakila`.`city`.`city` AS `city`,`sakila`.`country`.`country` AS `country`,`s`.`store_id` AS `SID` from (((`sakila`.`staff` `s` join `sakila`.`address` `a` on((`s`.`address_id` = `a`.`address_id`))) join `sakila`.`city` on((`a`.`city_id` = `sakila`.`city`.`city_id`))) join `sakila`.`country` on((`sakila`.`city`.`country_id` = `sakila`.`country`.`country_id`)))</pre></details></li></ul>
 </section>
-  <footer>The audit was read-only: the source database was not modified.<br>m2p 0.1.0</footer>
+  <footer>The audit was read-only: the source database was not modified.<br>Sizes (≈) are approximate: MySQL and MariaDB report them from their statistics.<br>m2p 0.5.0</footer>
 </main>
 </body>
 </html>

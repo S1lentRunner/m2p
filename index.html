@@ -58,7 +58,7 @@ Migration complexity: <span class="ok">LOW</span>
 
 <span class="p">&gt;</span> m2p migrate --source … --target postgresql://…
 Migrated employees → PostgreSQL:
-  6 tables, 3 919 015 rows, 168 s
+  6 tables, 3 919 015 rows, 81 s
 <span class="ok">VERIFICATION: all match</span>
   <span class="dim">[i ]</span> ENUM → text with a CHECK: employees.gender
 <span class="dim">Report saved: reports/migration-employees.html</span>
@@ -161,7 +161,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>runs on 5 sample databases</span></div>
       <div class="stat"><b>0</b><span>rows lost or changed</span></div>
       <div class="stat"><b>3.9 M</b><span>rows migrated and verified in one run</span></div>
-      <div class="stat"><b>211</b><span>automated tests</span></div>
+      <div class="stat"><b>214</b><span>automated tests</span></div>
     </div>
 
     <div class="table-wrap">
@@ -178,7 +178,7 @@ Migrated employees → PostgreSQL:
             <td><span class="db">Employees</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
             <td>audit, migration, MySQL 8.4 rehearsal</td>
             <td class="num">6</td><td class="num">3 919 015</td>
-            <td><span class="ok">all match</span> · 2 min 48 s · rehearsal 43 s</td>
+            <td><span class="ok">all match</span> · 1 min 21 s · rehearsal 43 s</td>
           </tr>
           <tr>
             <td><span class="db">Chinook</span><span class="src">MySQL · MariaDB · SQLite</span></td>

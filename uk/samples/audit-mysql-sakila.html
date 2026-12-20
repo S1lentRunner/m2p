@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аудит бази перед міграцією: MySQL/MariaDB → PostgreSQL — sakila</title>
+<style>
+:root { --crit:#b3261e; --crit-bg:#fdecea; --warn:#8a5300; --warn-bg:#fff4e0; --info:#1d5fa8; --info-bg:#e9f1fb;
+        --text:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.meta { color: var(--muted); margin: 0 0 24px; }
+.meta b { color: var(--text); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .l { color: var(--muted); font-size: 13px; }
+.card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
+.verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
+.verdict.low { border-left-color: #1b7f3b; } .verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict b { font-size: 17px; }
+ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
+.promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
+.group { background:#fff; border:1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.group > header { padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+.group.critical > header { background: var(--crit-bg); } .group.warning > header { background: var(--warn-bg); } .group.info > header { background: var(--info-bg); }
+.group h3 { margin:0; font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background:#fff; border:1px solid var(--line); color: var(--muted); }
+.explain { padding: 10px 16px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.explain div { font-size: 14px; } .explain .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
+ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
+code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+.obj { font-weight: 600; overflow-wrap: anywhere; } .obj span { overflow-wrap: normal; } .meta { overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; border-radius: 10px; }
+.cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
+.note { color: var(--muted); margin-left: 6px; }
+.samples { margin-top: 4px; display:flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.samples span.k { color: var(--muted); font-size: 12px; }
+.samples code { background: var(--bg); border:1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+details summary { cursor: pointer; color: var(--info); font-size: 13px; margin-top: 4px; }
+pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px; overflow:auto; font-size: 12px; white-space: pre-wrap; }
+table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+.ready { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); }
+.ready b.big { font-size: 17px; } .ready p { margin: 8px 0 0; } .ready ul { margin: 8px 0 0; padding-left: 20px; } .ready li { margin: 3px 0; }
+.bars { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; font-size: 14px; }
+.bar .t { border-left: 1px solid var(--line); } .bar .v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; min-width: 2px; background: #2a78d6; border-radius: 0 4px 4px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } .bar { grid-template-columns: 105px 1fr 92px; gap: 8px; font-size: 13px; } }
+@media print { body { background:#fff; } details { display:none; }
+  .group, .card, .verdict, .promo, .ready, .bars, tr { break-inside: avoid; } h2, .group > header { break-after: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Аудит бази перед міграцією: MySQL/MariaDB → PostgreSQL</h1>
+  <p class="meta">База: <b>sakila</b> ·
+     Сервер: <b>MySQL 8.0.46</b> ·
+     Перевірено: <b>2026-12-19 18:10 UTC</b> ·
+     Тривалість: <b>0.12 с</b></p>
+  <div class="cards"><div class="card "><div class="n">16</div><div class="l">Таблиці</div></div><div class="card "><div class="n">47 268</div><div class="l">Рядки</div></div><div class="card "><div class="n">≈6.5 MB</div><div class="l">Розмір</div></div><div class="card critical"><div class="n">0</div><div class="l">Критично</div></div><div class="card warning"><div class="n">22</div><div class="l">Потрібне рішення</div></div><div class="card info"><div class="n">60</div><div class="l">До відома</div></div></div>
+  <div class="verdict high">Складність міграції: <b>висока</b><br>
+    <span class="note" style="margin:0">об’єктів для ручної роботи: 22</span></div>
+  <div class="ready"><b class="big">З 16 таблиць: переносяться як є — 13, виправляються автоматично — 0, потребують вашого рішення — 3</b><p>Потрібне ваше рішення або зміна запитів у застосунку (3):</p><ul><li><span class="obj">address</span> <span class="note">Геодані</span></li><li><span class="obj">film</span> <span class="note">SET</span></li><li><span class="obj">film_text</span> <span class="note">Повнотекстовий індекс</span></li></ul><p>Переписати вручну: view — 7, процедури та функції — 6, тригери — 6.</p><p><b>Орієнтовний час перенесення: 3 с – 8 с</b><br><span class="note" style="margin:0">Оцінка за пробним читанням рядків цієї бази на цьому комп’ютері, разом із перевіркою даних і звіркою. Швидкість цільового PostgreSQL і мережі до нього не вимірювалася. На цей час зупиніть запис у базу: зміни, зроблені після початку перенесення, не копіюються.</span></p></div>
+  <h2>Критично: без обробки дані загубляться або перенесення зупиниться</h2><p class="empty">Нічого не знайдено.</p><h2>Потрібне рішення або ручна робота</h2>
+<section class="group warning">
+  <header><h3>Повнотекстовий індекс</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Повнотекстовий пошук у PostgreSQL працює інакше. Запити MATCH ... AGAINST доведеться переписати.</div>
+    <div><div class="k">Що робимо</div>GIN-індекс на to_tsvector(...) або pg_trgm.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">film_text.idx_title_description</span><span class="note">· title, description</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Збережена процедура або функція</h3><span class="badge">6</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Код процедур MySQL не переноситься автоматично.</div>
+    <div><div class="k">Що робимо</div>Переписати на PL/pgSQL.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">film_in_stock</span><span class="note">· PROCEDURE</span><details><summary>показати код</summary><pre>BEGIN
+     SELECT inventory_id
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND inventory_in_stock(inventory_id);
+
+     SELECT COUNT(*)
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND inventory_in_stock(inventory_id)
+     INTO p_film_count;
+END</pre></details></li><li><span class="obj">film_not_in_stock</span><span class="note">· PROCEDURE</span><details><summary>показати код</summary><pre>BEGIN
+     SELECT inventory_id
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND NOT inventory_in_stock(inventory_id);
+
+     SELECT COUNT(*)
+     FROM inventory
+     WHERE film_id = p_film_id
+     AND store_id = p_store_id
+     AND NOT inventory_in_stock(inventory_id)
+     INTO p_film_count;
+END</pre></details></li><li><span class="obj">get_customer_balance</span><span class="note">· FUNCTION</span><details><summary>показати код</summary><pre>BEGIN
+
+       
+       
+       
+       
+       
+       
+
+  DECLARE v_rentfees DECIMAL(5,2); 
+  DECLARE v_overfees INTEGER;      
+  DECLARE v_payments DECIMAL(5,2); 
+
+  SELECT IFNULL(SUM(film.rental_rate),0) INTO v_rentfees
+    FROM film, inventory, rental
+    WHERE film.film_id = inventory.film_id
+      AND inventory.inventory_id = rental.inventory_id
+      AND rental.rental_date &lt;= p_effective_date
+      AND rental.customer_id = p_customer_id;
+
+  SELECT IFNULL(SUM(IF((TO_DAYS(rental.return_date) - TO_DAYS(rental.rental_date)) &gt; film.rental_duration,
+        ((TO_DAYS(rental.return_date) - TO_DAYS(rental.rental_date)) - film.rental_duration),0)),0) INTO v_overfees
+    FROM rental, inventory, film
+    WHERE film.film_id = inventory.film_id
+      AND inventory.inventory_id = rental.inventory_id
+      AND rental.rental_date &lt;= p_effective_date
+      AND rental.customer_id = p_customer_id;
+
+
+  SELECT IFNULL(SUM(payment.amount),0) INTO v_payments
+    FROM payment
+
+    WHERE payment.payment_date &lt;= p_effective_date
+    AND payment.customer_id = p_customer_id;
+
+  RETURN v_rentfees + v_overfees - v_payments;
+END</pre></details></li><li><span class="obj">inventory_held_by_customer</span><span class="note">· FUNCTION</span><details><summary>показати код</summary><pre>BEGIN
+  DECLARE v_customer_id INT;
+  DECLARE EXIT HANDLER FOR NOT FOUND RETURN NULL;
+
+  SELECT customer_id INTO v_customer_id
+  FROM rental
+  WHERE return_date IS NULL
+  AND inventory_id = p_inventory_id;
+
+  RETURN v_customer_id;
+END</pre></details></li><li><span class="obj">inventory_in_stock</span><span class="note">· FUNCTION</span><details><summary>показати код</summary><pre>BEGIN
+    DECLARE v_rentals INT;
+    DECLARE v_out     INT;
+
+    
+    
+
+    SELECT COUNT(*) INTO v_rentals
+    FROM rental
+    WHERE inventory_id = p_inventory_id;
+
+    IF v_rentals = 0 THEN
+      RETURN TRUE;
+    END IF;
+
+    SELECT COUNT(rental_id) INTO v_out
+    FROM inventory LEFT JOIN rental USING(inventory_id)
+    WHERE inventory.inventory_id = p_inventory_id
+    AND rental.return_date IS NULL;
+
+    IF v_out &gt; 0 THEN
+      RETURN FALSE;
+    ELSE
+      RETURN TRUE;
+    END IF;
+END</pre></details></li><li><span class="obj">rewards_report</span><span class="note">· PROCEDURE</span><details><summary>показати код</summary><pre>proc: BEGIN
+
+    DECLARE last_month_start DATE;
+    DECLARE last_month_end DATE;
+
+    
+    IF min_monthly_purchases = 0 THEN
+        SELECT &#x27;Minimum monthly purchases parameter must be &gt; 0&#x27;;
+        LEAVE proc;
+    END IF;
+    IF min_dollar_amount_purchased = 0.00 THEN
+        SELECT &#x27;Minimum monthly dollar amount purchased parameter must be &gt; $0.00&#x27;;
+        LEAVE proc;
+    END IF;
+
+    
+    SET last_month_start = DATE_SUB(CURRENT_DATE(), INTERVAL 1 MONTH);
+    SET last_month_start = STR_TO_DATE(CONCAT(YEAR(last_month_start),&#x27;-&#x27;,MONTH(last_month_start),&#x27;-01&#x27;),&#x27;%Y-%m-%d&#x27;);
+    SET last_month_end = LAST_DAY(last_month_start);
+
+    
+    CREATE TEMPORARY TABLE tmpCustomer (customer_id SMALLINT UNSIGNED NOT NULL PRIMARY KEY);
+
+    
+    INSERT INTO tmpCustomer (customer_id)
+    SELECT p.customer_id
+    FROM payment AS p
+    WHERE DATE(p.payment_date) BETWEEN last_month_start AND last_month_end
+    GROUP BY customer_id
+    HAVING SUM(p.amount) &gt; min_dollar_amount_purchased
+    AND COUNT(customer_id) &gt; min_monthly_purchases;
+
+    
+    SELECT COUNT(*) FROM tmpCustomer INTO count_rewardees;
+
+    
+    SELECT c.*
+    FROM tmpCustomer AS t
+    INNER JOIN customer AS c ON t.customer_id = c.customer_id;
+
+    
+    DROP TABLE tmpCustomer;
+END</pre></details></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>SET</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У PostgreSQL немає типу SET. Запити з FIND_IN_SET доведеться переписати.</div>
+    <div><div class="k">Що робимо</div>Масив text[] або окрема таблиця.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">film.special_features</span><span class="note">· set(&#x27;Trailers&#x27;,&#x27;Commentaries&#x27;,&#x27;Deleted Scenes&#x27;,&#x27;Behind the Scenes&#x27;)</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Геодані</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Для повноцінної роботи з геоданими в PostgreSQL потрібне розширення PostGIS.</div>
+    <div><div class="k">Що робимо</div>PostGIS з типом geometry; без нього — вбудований point, але функції ST_* не працюватимуть.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">address.location</span><span class="note">· geometry</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Тригер</h3><span class="badge">6</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Тригери не переносяться автоматично.</div>
+    <div><div class="k">Що робимо</div>Переписати як функцію PL/pgSQL і тригер.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">customer_create_date</span><span class="note">· customer BEFORE INSERT</span><details><summary>показати код</summary><pre>SET NEW.create_date = NOW()</pre></details></li><li><span class="obj">del_film</span><span class="note">· film AFTER DELETE</span><details><summary>показати код</summary><pre>BEGIN
+    DELETE FROM film_text WHERE film_id = old.film_id;
+  END</pre></details></li><li><span class="obj">ins_film</span><span class="note">· film AFTER INSERT</span><details><summary>показати код</summary><pre>BEGIN
+    INSERT INTO film_text (film_id, title, description)
+        VALUES (new.film_id, new.title, new.description);
+  END</pre></details></li><li><span class="obj">payment_date</span><span class="note">· payment BEFORE INSERT</span><details><summary>показати код</summary><pre>SET NEW.payment_date = NOW()</pre></details></li><li><span class="obj">rental_date</span><span class="note">· rental BEFORE INSERT</span><details><summary>показати код</summary><pre>SET NEW.rental_date = NOW()</pre></details></li><li><span class="obj">upd_film</span><span class="note">· film AFTER UPDATE</span><details><summary>показати код</summary><pre>BEGIN
+    IF (old.title != new.title) OR (old.description != new.description) OR (old.film_id != new.film_id)
+    THEN
+        UPDATE film_text
+            SET title=new.title,
+                description=new.description,
+                film_id=new.film_id
+        WHERE film_id=old.film_id;
+    END IF;
+  END</pre></details></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Подання (view)</h3><span class="badge">7</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>SQL-код view треба переписати для PostgreSQL. pgloader мовчки пропускає view.</div>
+    <div><div class="k">Що робимо</div>Переписати й перевірити на перенесених даних.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">actor_info</span><details><summary>показати код</summary><pre>select `a`.`actor_id` AS `actor_id`,`a`.`first_name` AS `first_name`,`a`.`last_name` AS `last_name`,group_concat(distinct concat(`c`.`name`,&#x27;: &#x27;,(select group_concat(`f`.`title` order by `f`.`title` ASC separator &#x27;, &#x27;) from ((`sakila`.`film` `f` join `sakila`.`film_category` `fc` on((`f`.`film_id` = `fc`.`film_id`))) join `sakila`.`film_actor` `fa` on((`f`.`film_id` = `fa`.`film_id`))) where ((`fc`.`category_id` = `c`.`category_id`) and (`fa`.`actor_id` = `a`.`actor_id`)))) order by `c`.`name` ASC separator &#x27;; &#x27;) AS `film_info` from (((`sakila`.`actor` `a` left join `sakila`.`film_actor` `fa` on((`a`.`actor_id` = `fa`.`actor_id`))) left join `sakila`.`film_category` `fc` on((`fa`.`film_id` = `fc`.`film_id`))) left join `sakila`.`category` `c` on((`fc`.`category_id` = `c`.`category_id`))) group by `a`.`actor_id`,`a`.`first_name`,`a`.`last_name`</pre></details></li><li><span class="obj">customer_list</span><details><summary>показати код</summary><pre>select `cu`.`customer_id` AS `ID`,concat(`cu`.`first_name`,&#x27; &#x27;,`cu`.`last_name`) AS `name`,`a`.`address` AS `address`,`a`.`postal_code` AS `zip code`,`a`.`phone` AS `phone`,`sakila`.`city`.`city` AS `city`,`sakila`.`country`.`country` AS `country`,if(`cu`.`active`,&#x27;active&#x27;,&#x27;&#x27;) AS `notes`,`cu`.`store_id` AS `SID` from (((`sakila`.`customer` `cu` join `sakila`.`address` `a` on((`cu`.`address_id` = `a`.`address_id`))) join `sakila`.`city` on((`a`.`city_id` = `sakila`.`city`.`city_id`))) join `sakila`.`country` on((`sakila`.`city`.`country_id` = `sakila`.`country`.`country_id`)))</pre></details></li><li><span class="obj">film_list</span><details><summary>показати код</summary><pre>select `sakila`.`film`.`film_id` AS `FID`,`sakila`.`film`.`title` AS `title`,`sakila`.`film`.`description` AS `description`,`sakila`.`category`.`name` AS `category`,`sakila`.`film`.`rental_rate` AS `price`,`sakila`.`film`.`length` AS `length`,`sakila`.`film`.`rating` AS `rating`,group_concat(concat(`sakila`.`actor`.`first_name`,&#x27; &#x27;,`sakila`.`actor`.`last_name`) separator &#x27;, &#x27;) AS `actors` from ((((`sakila`.`film` left join `sakila`.`film_category` on((`sakila`.`film_category`.`film_id` = `sakila`.`film`.`film_id`))) left join `sakila`.`category` on((`sakila`.`category`.`category_id` = `sakila`.`film_category`.`category_id`))) left join `sakila`.`film_actor` on((`sakila`.`film`.`film_id` = `sakila`.`film_actor`.`film_id`))) left join `sakila`.`actor` on((`sakila`.`film_actor`.`actor_id` = `sakila`.`actor`.`actor_id`))) group by `sakila`.`film`.`film_id`,`sakila`.`category`.`name`</pre></details></li><li><span class="obj">nicer_but_slower_film_list</span><details><summary>показати код</summary><pre>select `sakila`.`film`.`film_id` AS `FID`,`sakila`.`film`.`title` AS `title`,`sakila`.`film`.`description` AS `description`,`sakila`.`category`.`name` AS `category`,`sakila`.`film`.`rental_rate` AS `price`,`sakila`.`film`.`length` AS `length`,`sakila`.`film`.`rating` AS `rating`,group_concat(concat(concat(upper(substr(`sakila`.`actor`.`first_name`,1,1)),lower(substr(`sakila`.`actor`.`first_name`,2,length(`sakila`.`actor`.`first_name`))),&#x27; &#x27;,concat(upper(substr(`sakila`.`actor`.`last_name`,1,1)),lower(substr(`sakila`.`actor`.`last_name`,2,length(`sakila`.`actor`.`last_name`)))))) separator &#x27;, &#x27;) AS `actors` from ((((`sakila`.`film` left join `sakila`.`film_category` on((`sakila`.`film_category`.`film_id` = `sakila`.`film`.`film_id`))) left join `sakila`.`category` on((`sakila`.`category`.`category_id` = `sakila`.`film_category`.`category_id`))) left join `sakila`.`film_actor` on((`sakila`.`film`.`film_id` = `sakila`.`film_actor`.`film_id`))) left join `sakila`.`actor` on((`sakila`.`film_actor`.`actor_id` = `sakila`.`actor`.`actor_id`))) group by `sakila`.`film`.`film_id`,`sakila`.`category`.`name`</pre></details></li><li><span class="obj">sales_by_film_category</span><details><summary>показати код</summary><pre>select `c`.`name` AS `category`,sum(`p`.`amount`) AS `total_sales` from (((((`sakila`.`payment` `p` join `sakila`.`rental` `r` on((`p`.`rental_id` = `r`.`rental_id`))) join `sakila`.`inventory` `i` on((`r`.`inventory_id` = `i`.`inventory_id`))) join `sakila`.`film` `f` on((`i`.`film_id` = `f`.`film_id`))) join `sakila`.`film_category` `fc` on((`f`.`film_id` = `fc`.`film_id`))) join `sakila`.`category` `c` on((`fc`.`category_id` = `c`.`category_id`))) group by `c`.`name` order by `total_sales` desc</pre></details></li><li><span class="obj">sales_by_store</span><details><summary>показати код</summary><pre>select concat(`c`.`city`,&#x27;,&#x27;,`cy`.`country`) AS `store`,concat(`m`.`first_name`,&#x27; &#x27;,`m`.`last_name`) AS `manager`,sum(`p`.`amount`) AS `total_sales` from (((((((`sakila`.`payment` `p` join `sakila`.`rental` `r` on((`p`.`rental_id` = `r`.`rental_id`))) join `sakila`.`inventory` `i` on((`r`.`inventory_id` = `i`.`inventory_id`))) join `sakila`.`store` `s` on((`i`.`store_id` = `s`.`store_id`))) join `sakila`.`address` `a` on((`s`.`address_id` = `a`.`address_id`))) join `sakila`.`city` `c` on((`a`.`city_id` = `c`.`city_id`))) join `sakila`.`country` `cy` on((`c`.`country_id` = `cy`.`country_id`))) join `sakila`.`staff` `m` on((`s`.`manager_staff_id` = `m`.`staff_id`))) group by `s`.`store_id` order by `cy`.`country`,`c`.`city`</pre></details></li><li><span class="obj">staff_list</span><details><summary>показати код</summary><pre>select `s`.`staff_id` AS `ID`,concat(`s`.`first_name`,&#x27; &#x27;,`s`.`last_name`) AS `name`,`a`.`address` AS `address`,`a`.`postal_code` AS `zip code`,`a`.`phone` AS `phone`,`sakila`.`city`.`city` AS `city`,`sakila`.`country`.`country` AS `country`,`s`.`store_id` AS `SID` from (((`sakila`.`staff` `s` join `sakila`.`address` `a` on((`s`.`address_id` = `a`.`address_id`))) join `sakila`.`city` on((`a`.`city_id` = `sakila`.`city`.`city_id`))) join `sakila`.`country` on((`sakila`.`city`.`country_id` = `sakila`.`country`.`country_id`)))</pre></details></li></ul>
+</section><h2>Обробляється автоматично, до відома</h2>
+<section class="group info">
+  <header><h3>DATETIME без часового поясу</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>DATETIME зберігає час без поясу. Значення переносяться як є, але треба знати часовий пояс застосунку.</div>
+    <div><div class="k">Що робимо</div>Уточнити часовий пояс у власника; за замовчуванням timestamp without time zone.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">sakila</span><span class="note">· колонок DATETIME: 4</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>ENUM</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У PostgreSQL ENUM — це окремий тип, і змінювати його складніше.</div>
+    <div><div class="k">Що робимо</div>Створити тип ENUM або використати text з CHECK.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">film.rating</span><span class="note">· enum(&#x27;G&#x27;,&#x27;PG&#x27;,&#x27;PG-13&#x27;,&#x27;R&#x27;,&#x27;NC-17&#x27;)</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Однакові назви індексів</h3><span class="badge">5</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У MySQL назви індексів унікальні в межах таблиці, у PostgreSQL — у межах схеми.</div>
+    <div><div class="k">Що робимо</div>Індекси буде перейменовано автоматично.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">idx_fk_address_id</span><span class="note">· таблиць: customer, staff, store</span></li><li><span class="obj">idx_fk_customer_id</span><span class="note">· таблиць: payment, rental</span></li><li><span class="obj">idx_fk_film_id</span><span class="note">· таблиць: film_actor, inventory</span></li><li><span class="obj">idx_fk_staff_id</span><span class="note">· таблиць: payment, rental</span></li><li><span class="obj">idx_fk_store_id</span><span class="note">· таблиць: customer, staff</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>ON UPDATE CURRENT_TIMESTAMP</h3><span class="badge">15</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У PostgreSQL немає такої властивості колонки.</div>
+    <div><div class="k">Що робимо</div>Тригер, який оновлює значення під час зміни рядка.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">actor.last_update</span></li><li><span class="obj">address.last_update</span></li><li><span class="obj">category.last_update</span></li><li><span class="obj">city.last_update</span></li><li><span class="obj">country.last_update</span></li><li><span class="obj">customer.last_update</span></li><li><span class="obj">film.last_update</span></li><li><span class="obj">film_actor.last_update</span></li><li><span class="obj">film_category.last_update</span></li><li><span class="obj">inventory.last_update</span></li><li><span class="obj">language.last_update</span></li><li><span class="obj">payment.last_update</span></li><li><span class="obj">rental.last_update</span></li><li><span class="obj">staff.last_update</span></li><li><span class="obj">store.last_update</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>TINYINT(1) як логічний прапорець</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Є лише 0 і 1, тож можна зробити boolean. Але запити застосунку на кшталт WHERE flag = 1 з boolean перестануть працювати.</div>
+    <div><div class="k">Що робимо</div>boolean, якщо застосунок оновлять; інакше smallint з CHECK (0, 1).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">customer.active</span></li><li><span class="obj">staff.active</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Беззнакові цілі числа</h3><span class="badge">36</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У PostgreSQL немає UNSIGNED, тому тип розширюється, щоб умістити всі значення.</div>
+    <div><div class="k">Що робимо</div>int unsigned → bigint, smallint unsigned → integer тощо.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">actor.actor_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">address.address_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">address.city_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">category.category_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">city.city_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">city.country_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">country.country_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">customer.address_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">customer.customer_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">customer.store_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">film.film_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">film.language_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">film.length</span><span class="note">· smallint unsigned</span></li><li><span class="obj">film.original_language_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">film.rental_duration</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">film_actor.actor_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">film_actor.film_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">film_category.category_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">film_category.film_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">film_text.film_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">inventory.film_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">inventory.inventory_id</span><span class="note">· mediumint unsigned</span></li><li><span class="obj">inventory.store_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">language.language_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">payment.customer_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">payment.payment_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">payment.staff_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">rental.customer_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">rental.inventory_id</span><span class="note">· mediumint unsigned</span></li><li><span class="obj">rental.staff_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">staff.address_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">staff.staff_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">staff.store_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">store.address_id</span><span class="note">· smallint unsigned</span></li><li><span class="obj">store.manager_staff_id</span><span class="note">· tinyint unsigned</span></li><li><span class="obj">store.store_id</span><span class="note">· tinyint unsigned</span></li></ul>
+</section>
+  <h2>Таблиці</h2>
+  
+<div class="scroll"><table>
+  <thead><tr><th>Таблиця</th><th>Рушій</th><th>Рядки</th>
+  <th>Розмір</th><th>Первинний ключ</th><th>Проблеми</th></tr></thead>
+  <tbody><tr><td class='obj'>actor</td><td>InnoDB</td><td class='num'>200</td><td class='num'>≈32.0 KB</td><td>actor_id</td><td class='num'></td></tr><tr><td class='obj'>address</td><td>InnoDB</td><td class='num'>603</td><td class='num'>≈112.0 KB</td><td>address_id</td><td class='num'>1</td></tr><tr><td class='obj'>category</td><td>InnoDB</td><td class='num'>16</td><td class='num'>≈16.0 KB</td><td>category_id</td><td class='num'></td></tr><tr><td class='obj'>city</td><td>InnoDB</td><td class='num'>600</td><td class='num'>≈64.0 KB</td><td>city_id</td><td class='num'></td></tr><tr><td class='obj'>country</td><td>InnoDB</td><td class='num'>109</td><td class='num'>≈16.0 KB</td><td>country_id</td><td class='num'></td></tr><tr><td class='obj'>customer</td><td>InnoDB</td><td class='num'>599</td><td class='num'>≈128.0 KB</td><td>customer_id</td><td class='num'></td></tr><tr><td class='obj'>film</td><td>InnoDB</td><td class='num'>1 000</td><td class='num'>≈272.0 KB</td><td>film_id</td><td class='num'>1</td></tr><tr><td class='obj'>film_actor</td><td>InnoDB</td><td class='num'>5 462</td><td class='num'>≈272.0 KB</td><td>actor_id, film_id</td><td class='num'></td></tr><tr><td class='obj'>film_category</td><td>InnoDB</td><td class='num'>1 000</td><td class='num'>≈80.0 KB</td><td>film_id, category_id</td><td class='num'></td></tr><tr><td class='obj'>film_text</td><td>InnoDB</td><td class='num'>1 000</td><td class='num'>≈192.0 KB</td><td>film_id</td><td class='num'>1</td></tr><tr><td class='obj'>inventory</td><td>InnoDB</td><td class='num'>4 581</td><td class='num'>≈368.0 KB</td><td>inventory_id</td><td class='num'></td></tr><tr><td class='obj'>language</td><td>InnoDB</td><td class='num'>6</td><td class='num'>≈16.0 KB</td><td>language_id</td><td class='num'></td></tr><tr><td class='obj'>payment</td><td>InnoDB</td><td class='num'>16 044</td><td class='num'>≈2.1 MB</td><td>payment_id</td><td class='num'></td></tr><tr><td class='obj'>rental</td><td>InnoDB</td><td class='num'>16 044</td><td class='num'>≈2.7 MB</td><td>rental_id</td><td class='num'></td></tr><tr><td class='obj'>staff</td><td>InnoDB</td><td class='num'>2</td><td class='num'>≈96.0 KB</td><td>staff_id</td><td class='num'></td></tr><tr><td class='obj'>store</td><td>InnoDB</td><td class='num'>2</td><td class='num'>≈48.0 KB</td><td>store_id</td><td class='num'></td></tr></tbody>
+</table></div>
+  <h2>Що перевірено, а що ні</h2><ul class='coverage'><li>Структура: таблиць — 16, view — 7, процедур — 6, тригерів і подій — 6; перевірено все.</li><li>Дані: перевірено кожен рядок в усіх таблицях (16), рядків: 47 268.</li><li>Не перевірялося зовсім: SQL у коді застосунку, користувачі та права, швидкість запитів під навантаженням.</li></ul>
+  
+  <footer>Аудит працював лише на читання: вихідну базу не змінено.<br>Розміри (≈) приблизні: MySQL і MariaDB беруть їх зі своєї статистики.<br>m2p 0.5.0</footer>
+</main>
+</body>
+</html>

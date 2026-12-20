@@ -45,7 +45,7 @@
         кожного рядка та перевіряє готовність до оновлення на MySQL 8.4 і нові версії PostgreSQL.
         Після кожного запуску ви отримуєте звіт, зрозумілий людині.</p>
       <div class="cta">
-        <a class="btn primary" href="../samples/audit-mysql-sakila.html" target="_blank" rel="noopener">Подивитися приклад звіту</a>
+        <a class="btn primary" href="samples/audit-mysql-sakila.html" target="_blank" rel="noopener">Подивитися приклад звіту</a>
         <a class="btn" href="#contact">Перевірити мою базу</a>
       </div>
     </div>
@@ -58,7 +58,7 @@ Migration complexity: <span class="ok">LOW</span>
 
 <span class="p">&gt;</span> m2p migrate --source … --target postgresql://…
 Migrated employees → PostgreSQL:
-  6 tables, 3 919 015 rows, 168 s
+  6 tables, 3 919 015 rows, 81 s
 <span class="ok">VERIFICATION: all match</span>
   <span class="dim">[i ]</span> ENUM → text with a CHECK: employees.gender
 <span class="dim">Report saved: reports/migration-employees.html</span>
@@ -161,7 +161,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>запуск на 5 навчальних базах</span></div>
       <div class="stat"><b>0</b><span>втрачених або змінених рядків</span></div>
       <div class="stat"><b>3,9 млн</b><span>рядків перенесено та звірено за один запуск</span></div>
-      <div class="stat"><b>211</b><span>автоматичних тестів</span></div>
+      <div class="stat"><b>214</b><span>автоматичних тестів</span></div>
     </div>
 
     <div class="table-wrap">
@@ -178,7 +178,7 @@ Migrated employees → PostgreSQL:
             <td><span class="db">Employees</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
             <td>аудит, перенесення, репетиція MySQL 8.4</td>
             <td class="num">6</td><td class="num">3 919 015</td>
-            <td><span class="ok">усе збігається</span> · 2 хв 48 с · репетиція 43 с</td>
+            <td><span class="ok">усе збігається</span> · 1 хв 21 с · репетиція 43 с</td>
           </tr>
           <tr>
             <td><span class="db">Chinook</span><span class="src">MySQL · MariaDB · SQLite</span></td>
@@ -212,28 +212,28 @@ Migrated employees → PostgreSQL:
     <div class="eyebrow">Звіти</div>
     <h2>Звіти, які можна віддати команді</h2>
     <p class="sub">Це справжні звіти m2p без редагування, зроблені на навчальних і тестових базах, без даних клієнтів.
-      Натисніть, щоб відкрити повний звіт. Програма та звіти поки що англійською.</p>
+      Натисніть, щоб відкрити повний звіт. Сама програма поки що англійською.</p>
     <div class="gallery">
-      <a class="shot" href="../samples/audit-mysql-sakila.html" target="_blank" rel="noopener">
-        <div class="img"><img src="../assets/img/audit.png" alt="Звіт аудиту бази Sakila перед міграцією" loading="lazy"></div>
+      <a class="shot" href="samples/audit-mysql-sakila.html" target="_blank" rel="noopener">
+        <div class="img"><img src="../assets/img/uk/audit.png" alt="Звіт аудиту бази Sakila перед міграцією" loading="lazy"></div>
         <div class="cap"><b>Аудит перед міграцією</b><span>Sakila на MySQL 8.0: складність, знахідки, що робити</span></div>
       </a>
-      <a class="shot" href="../samples/migration-mysql-sakila.html" target="_blank" rel="noopener">
-        <div class="img"><img src="../assets/img/migration.png" alt="Звіт про перенесення зі звіркою кожної таблиці" loading="lazy"></div>
+      <a class="shot" href="samples/migration-mysql-sakila.html" target="_blank" rel="noopener">
+        <div class="img"><img src="../assets/img/uk/migration.png" alt="Звіт про перенесення зі звіркою кожної таблиці" loading="lazy"></div>
         <div class="cap"><b>Перенесення зі звіркою</b><span>Кожну таблицю порівняно, кожну зміну записано</span></div>
       </a>
-      <a class="shot" href="../samples/upgrade-postgresql-13-to-18.html" target="_blank" rel="noopener">
-        <div class="img"><img src="../assets/img/upgrade-pg.png" alt="Звіт про готовність до оновлення з PostgreSQL 13 на 18" loading="lazy"></div>
+      <a class="shot" href="samples/upgrade-postgresql-13-to-18.html" target="_blank" rel="noopener">
+        <div class="img"><img src="../assets/img/uk/upgrade-pg.png" alt="Звіт про готовність до оновлення з PostgreSQL 13 на 18" loading="lazy"></div>
         <div class="cap"><b>Перевірка оновлення PostgreSQL 13 → 18</b><span>Тестова база, повна пасток, із репетицією</span></div>
       </a>
-      <a class="shot" href="../samples/supabase-security-audit.html" target="_blank" rel="noopener">
-        <div class="img"><img src="../assets/img/supabase.png" alt="Звіт аудиту безпеки Supabase: що відкриває API" loading="lazy"></div>
+      <a class="shot" href="samples/supabase-security-audit.html" target="_blank" rel="noopener">
+        <div class="img"><img src="../assets/img/uk/supabase.png" alt="Звіт аудиту безпеки Supabase: що відкриває API" loading="lazy"></div>
         <div class="cap"><b>Аудит безпеки Supabase</b><span>Навмисно вразливий демонстраційний проєкт</span></div>
       </a>
     </div>
     <div class="more-reports">
-      <a class="chip" href="../samples/migration-mysql-employees-3.9M-rows.html" target="_blank" rel="noopener">перенесення · employees · 3,9 млн рядків</a>
-      <a class="chip" href="../samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">перевірка оновлення · MySQL 8.0 → 8.4</a>
+      <a class="chip" href="samples/migration-mysql-employees-3.9M-rows.html" target="_blank" rel="noopener">перенесення · employees · 3,9 млн рядків</a>
+      <a class="chip" href="samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">перевірка оновлення · MySQL 8.0 → 8.4</a>
     </div>
   </div>
 </section>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перевірка готовності до PostgreSQL 18 — crm</title>
+<style>
+:root { --crit:#b3261e; --crit-bg:#fdecea; --warn:#8a5300; --warn-bg:#fff4e0; --info:#1d5fa8; --info-bg:#e9f1fb;
+        --text:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.meta { color: var(--muted); margin: 0 0 24px; }
+.meta b { color: var(--text); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .l { color: var(--muted); font-size: 13px; }
+.card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
+.verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
+.verdict.low { border-left-color: #1b7f3b; } .verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict b { font-size: 17px; }
+ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
+.promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
+.group { background:#fff; border:1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.group > header { padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+.group.critical > header { background: var(--crit-bg); } .group.warning > header { background: var(--warn-bg); } .group.info > header { background: var(--info-bg); }
+.group h3 { margin:0; font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background:#fff; border:1px solid var(--line); color: var(--muted); }
+.explain { padding: 10px 16px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.explain div { font-size: 14px; } .explain .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
+ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
+code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+.obj { font-weight: 600; overflow-wrap: anywhere; } .obj span { overflow-wrap: normal; } .meta { overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; border-radius: 10px; }
+.cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
+.note { color: var(--muted); margin-left: 6px; }
+.samples { margin-top: 4px; display:flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.samples span.k { color: var(--muted); font-size: 12px; }
+.samples code { background: var(--bg); border:1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+details summary { cursor: pointer; color: var(--info); font-size: 13px; margin-top: 4px; }
+pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px; overflow:auto; font-size: 12px; white-space: pre-wrap; }
+table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+.ready { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); }
+.ready b.big { font-size: 17px; } .ready p { margin: 8px 0 0; } .ready ul { margin: 8px 0 0; padding-left: 20px; } .ready li { margin: 3px 0; }
+.bars { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; font-size: 14px; }
+.bar .t { border-left: 1px solid var(--line); } .bar .v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; min-width: 2px; background: #2a78d6; border-radius: 0 4px 4px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } .bar { grid-template-columns: 105px 1fr 92px; gap: 8px; font-size: 13px; } }
+@media print { body { background:#fff; } details { display:none; }
+  .group, .card, .verdict, .promo, .ready, .bars, tr { break-inside: avoid; } h2, .group > header { break-after: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Перевірка готовності до PostgreSQL 18</h1>
+  <p class="meta">База: <b>crm</b> ·
+     Перевірено: <b>2026-12-19 18:10 UTC</b> ·
+     Тривалість: <b>5.3 с</b></p>
+  <div class="cards"><div class="card "><div class="n">13.23 → 18</div><div class="l">Перехід</div></div><div class="card critical"><div class="n">21</div><div class="l">Критично</div></div><div class="card warning"><div class="n">5</div><div class="l">Потрібне рішення</div></div><div class="card info"><div class="n">4</div><div class="l">До відома</div></div></div>
+  <div class="verdict high"><b>✗ Не готово: спершу виправте критичні пункти</b><br>
+    <span class="note" style="margin:0">Репетиція оновлення: Копію завантажено в PostgreSQL 18.7: збігається 5 з 5 таблиць, рядків: 25 005, помилок завантаження: 5, 5.2 с.</span></div>
+  <h2>Критично: без виправлення оновлення зламає базу або застосунок</h2>
+<section class="group critical">
+  <header><h3>pg_upgrade: колонка типу aclitem</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У PostgreSQL 16 змінився формат aclitem. pg_upgrade з версії 15 або старішої не запуститься, поки в таблицях є такі колонки.</div>
+    <div><div class="k">Що робимо</div>Змінити тип колонки на text або оновлюватися через вивантаження й відновлення.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">acl_snapshots.acl</span><span class="note">· aclitem[]</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Установлене розширення видалено з PostgreSQL</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У новій версії його немає: pg_upgrade відмовиться працювати, а CREATE EXTENSION під час відновлення завершиться помилкою.</div>
+    <div><div class="k">Що робимо</div>Видалити розширення перед оновленням (DROP EXTENSION …), переконавшись, що його функціями ніхто не користується.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">adminpack</span><span class="note">· видалено у 17</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Помилка завантаження копії в нову версію</h3><span class="badge">5</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Репетиція: ця команда з дампа не виконалася на новому сервері. На справжньому буде так само.</div>
+    <div><div class="k">Що робимо</div>Усунути причину (зазвичай вона описана в цьому ж звіті) і запустити перевірку знову.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">line 35</span><span class="note">· extension &quot;adminpack&quot; is not available</span></li><li><span class="obj">line 132</span><span class="note">· function array_append(anyarray, anyelement) does not exist</span></li><li><span class="obj">line 144</span><span class="note">· operator right argument type must be specified</span></li><li><span class="obj">line 303</span><span class="note">· column pg_stat_bgwriter.checkpoints_timed does not exist</span></li><li><span class="obj">line 25439</span><span class="note">· function clean_email(text) does not exist</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Об’єкта немає в новій версії</h3><span class="badge">3</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Репетиція: таблиця, індекс, view, функція або тригер є в джерелі, але в копії не з’явилися.</div>
+    <div><div class="k">Що робимо</div>Дивіться помилки завантаження вище.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">array_accum(anyelement)</span><span class="note">· function</span></li><li><span class="obj">customers_email_key</span><span class="note">· index</span></li><li><span class="obj">v_checkpoints</span><span class="note">· view</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Агрегат або оператор зі старою сигнатурою array_*</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У PostgreSQL 14 array_append, array_cat та інші перейшли на anycompatible. Об’єкт зі старою сигнатурою створити не вдасться.</div>
+    <div><div class="k">Що робимо</div>Видалити перед оновленням і створити заново з типами anycompatible / anycompatiblearray.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">array_accum(anyelement)</span><span class="note">· aggregate</span><span class="note">· array_append</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Постфіксний оператор</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>PostgreSQL 14 прибрав постфіксні оператори: їх не створить ні pg_upgrade, ні відновлення.</div>
+    <div><div class="k">Що робимо</div>Видалити оператор і замінити його виклики функцією.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">!!!(bigint,NONE)</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>pg_upgrade: колонка типу reg*</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Такі колонки зберігають внутрішні номери (OID) функцій та операторів, а в новій версії вони інші. pg_upgrade (і оновлення в хмарі) відмовиться працювати.</div>
+    <div><div class="k">Що робимо</div>Змінити тип колонки на text (ALTER TABLE … ALTER COLUMN … TYPE text) або оновлюватися через вивантаження й відновлення.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">hooks.fn</span><span class="note">· regproc</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Код читає видалену колонку системного view</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Наприклад, лічильники контрольних точок у версії 17 переїхали з pg_stat_bgwriter до pg_stat_checkpointer. View не відновиться, а функція чи моніторинг зламаються.</div>
+    <div><div class="k">Що робимо</div>Переписати запит під нові колонки або нове view.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">v_checkpoints</span><span class="note">· view</span><span class="note">· pg_stat_bgwriter.checkpoints_req, pg_stat_bgwriter.checkpoints_timed</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Код викликає видалену функцію</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>View не відновиться, а функція зламається під час першого виклику. У дужках — версія, у якій її прибрали.</div>
+    <div><div class="k">Що робимо</div>Переписати код (pg_start_backup → pg_backup_start, pg_stop_backup → pg_backup_stop тощо).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">fact(bigint)</span><span class="note">· function</span><span class="note">· numeric_fac (14)</span></li><li><span class="obj">start_nightly_backup()</span><span class="note">· function</span><span class="note">· pg_start_backup (15)</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Задано видалене налаштування</h3><span class="badge">4</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Якщо воно в конфігурації (postgresql.conf, група параметрів у хмарі), новий сервер не запуститься; якщо в ALTER DATABASE/ROLE … SET — завершаться помилкою відновлення та pg_upgrade.</div>
+    <div><div class="k">Що робимо</div>Прибрати його (ALTER DATABASE/ROLE … RESET назва) або замінити новим, указаним поруч.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">force_parallel_mode</span><span class="note">· задано в: ALTER ROLE app … SET</span><span class="note">· видалено у 16</span><span class="note">· заміна: debug_parallel_query</span></li><li><span class="obj">operator_precedence_warning</span><span class="note">· задано в: ALTER DATABASE crm … SET</span><span class="note">· видалено у 14</span></li><li><span class="obj">stats_temp_directory</span><span class="note">· задано в: command line</span><span class="note">· видалено у 15</span></li><li><span class="obj">vacuum_cleanup_index_scale_factor</span><span class="note">· задано в: command line</span><span class="note">· видалено у 14</span></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Функція в індексі шукає об’єкти без указання схеми</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Цю функцію викликає індекс, обмеження або матеріалізоване view, а вона звертається до інших об’єктів без схеми. Відновлення працює з порожнім search_path, тому індекс не створиться. З PostgreSQL 17 так само поводяться VACUUM, ANALYZE і REINDEX, тож зламається й обслуговування таблиці.</div>
+    <div><div class="k">Що робимо</div>Закріпити шлях функції: ALTER FUNCTION … SET search_path = public, pg_catalog; або вказати схему в назвах (public.назва).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">email_key(text)</span><span class="note">· використовує: customers_email_key</span><span class="note">· без схеми: clean_email</span></li></ul>
+</section><h2>Переглянути й вирішити до оновлення</h2>
+<section class="group warning">
+  <header><h3>Скрипти резервного копіювання</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>PostgreSQL 15 прибрав pg_start_backup / pg_stop_backup. Власні скрипти та старі версії pgBackRest, Barman і WAL-G перестануть працювати.</div>
+    <div><div class="k">Що робимо</div>Перевірити скрипти й версії інструментів; після оновлення переконатися, що копія створюється і відновлюється.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">crm</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>pg_upgrade: контрольні суми даних</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>PostgreSQL 18 створює нові кластери з увімкненими контрольними сумами, а в старому вони вимкнені. pg_upgrade вимагає, щоб збігалося.</div>
+    <div><div class="k">Що робимо</div>Створити новий кластер з initdb --no-data-checksums або ввімкнути суми на старому (pg_checksums --enable на зупиненому сервері). Для вивантаження й відновлення не має значення.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">data_checksums</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Пароль користувача зберігається як md5</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У PostgreSQL 18 паролі md5 оголошено застарілими: в одній із наступних версій їх приберуть, а кожен вхід уже пише попередження.</div>
+    <div><div class="k">Що робимо</div>Перейти на SCRAM: SET password_encryption = &#x27;scram-sha-256&#x27;; задати пароль заново (ALTER ROLE … PASSWORD &#x27;…&#x27;) і замінити md5 на scram-sha-256 у pg_hba.conf.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">app</span></li><li><span class="obj">postgres</span></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>Назва стала зарезервованим словом</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>pg_dump сам бере її в лапки, але запити застосунку без лапок зламаються.</div>
+    <div><div class="k">Що робимо</div>Перейменувати або завжди брати назву в &quot;подвійні лапки&quot;.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">sessions.system_user</span><span class="note">· column</span><span class="note">· з версії 16</span></li></ul>
+</section><h2>До відома</h2>
+<section class="group info">
+  <header><h3>Після оновлення: зібрати статистику</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Доки статистики немає, запити можуть працювати повільно (pg_upgrade до версії 18 її не переносить, а відновлення — ніколи).</div>
+    <div><div class="k">Що робимо</div>Одразу після оновлення: vacuumdb --all --analyze-in-stages.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">crm</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Змінилися значення за замовчуванням</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>Ці налаштування не задані явно, тому зміняться разом з оновленням. Зазвичай на краще, але поведінка може відрізнятися.</div>
+    <div><div class="k">Що робимо</div>Переглянути список; якщо старе значення важливе, задати його явно.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">postgresql.conf</span><details><summary>показати код</summary><pre>password_encryption: md5 → scram-sha-256 (14)
+checkpoint_completion_target: 0.5 → 0.9 (14)
+vacuum_cost_page_miss: 10 → 2 (14)
+hash_mem_multiplier: 1 → 2 (15)
+log_checkpoints: off → on (15)
+log_autovacuum_min_duration: -1 → 10min (15)
+vacuum_buffer_usage_limit: 256kB → 2MB (17)
+effective_io_concurrency: 1 → 16 (18)
+maintenance_io_concurrency: 10 → 16 (18)</pre></details></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Вбудовані розширення: оновити після переходу</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>У новій версії вони є, але pg_upgrade лишає їхні старі версії.</div>
+    <div><div class="k">Що робимо</div>Після оновлення виконати ALTER EXTENSION назва UPDATE; у кожній базі для кожного розширення.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">citext</span></li></ul>
+</section>
+<section class="group info">
+  <header><h3>Два способи оновлення</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Чому це важливо</div>1) pg_upgrade — на місці, швидко (хвилини); так само оновлюють AWS RDS, Azure і Google Cloud. 2) Вивантажити й відновити (pg_dump → новий сервер) — повільніше, але безпечніше й легко відкотитися: старий сервер лишається недоторканим. Пункти з позначкою «pg_upgrade» блокують лише перший спосіб.</div>
+    <div><div class="k">Що робимо</div>Обрати спосіб. Перед будь-яким: повна резервна копія та пробне відновлення.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">crm</span><span class="note">· 13 → 18</span></li></ul>
+</section>
+  
+  <footer>Аудит працював лише на читання: вихідну базу не змінено.<br>m2p 0.5.0</footer>
+</main>
+</body>
+</html>
