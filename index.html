@@ -35,7 +35,7 @@
 <section class="hero" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.6 beta · Linux &amp; Windows</span>
+      <span class="badge">v0.7 beta · Linux &amp; Windows</span>
       <div class="release">
         <a href="changelog.html">Changelog</a>
         <span>Last updated: December 20, 2026</span>
@@ -161,7 +161,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>runs on 5 sample databases</span></div>
       <div class="stat"><b>0</b><span>rows lost or changed</span></div>
       <div class="stat"><b>3.9 M</b><span>rows migrated and verified in one run</span></div>
-      <div class="stat"><b>404</b><span>automated tests</span></div>
+      <div class="stat"><b>488</b><span>automated tests</span></div>
     </div>
 
     <div class="table-wrap">
@@ -271,11 +271,11 @@ Migrated employees → PostgreSQL:
         </ul>
       </div>
       <div class="panel limit">
-        <h3>Current limits (v0.6)</h3>
+        <h3>Current limits (v0.7)</h3>
         <ul>
           <li>No live replication yet: plan a short write freeze for the copy.</li>
           <li>Stored procedures and triggers are not auto-translated — their code is exported for rewriting.</li>
-          <li>Linux and Windows on x86-64 only (no Alpine or ARM); English interface.</li>
+          <li>Linux (x86-64, ARM64 in beta; no Alpine) and Windows; English interface.</li>
           <li>Supabase audit is in beta and works on the database level, not on your app code.</li>
         </ul>
       </div>
@@ -289,6 +289,8 @@ Migrated employees → PostgreSQL:
           <tr><td>Upgrade readiness check (MySQL 8.4, PostgreSQL 14–19)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           <tr><td>Supabase security report</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           <tr><td>Migration to PostgreSQL with row-by-row verification</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Check of a migration done with any tool: what does not match</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>The exact rows that differ, with examples</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Upgrade rehearsal on a copy in Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Supabase fix script</td><td class="no">—</td><td class="yes">✓</td></tr>
         </tbody>
@@ -306,6 +308,7 @@ Migrated employees → PostgreSQL:
         <ul>
           <li>Migration audit of your database with a written plan</li>
           <li>MySQL / MariaDB / SQLite → PostgreSQL migration, verified</li>
+          <li>Independent check of a migration you already did</li>
           <li>MySQL 8.4 or PostgreSQL upgrade check with a rehearsal</li>
           <li>Supabase security review</li>
         </ul>
@@ -322,7 +325,7 @@ Migrated employees → PostgreSQL:
 
 <footer>
   <div class="wrap">
-    <span>m2p · v0.6 beta · <a href="changelog.html">Changelog</a></span>
+    <span>m2p · v0.7 beta · <a href="changelog.html">Changelog</a></span>
     <span>MySQL, MariaDB, PostgreSQL, SQLite and Supabase are trademarks of their owners. m2p is an independent tool, not affiliated with them.</span>
   </div>
 </footer>

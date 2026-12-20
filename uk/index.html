@@ -35,7 +35,7 @@
 <section class="hero" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.6 beta · Linux і Windows</span>
+      <span class="badge">v0.7 beta · Linux і Windows</span>
       <div class="release">
         <a href="changelog.html">Що нового</a>
         <span>Останнє оновлення: 20 грудня 2026</span>
@@ -161,7 +161,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>запуск на 5 навчальних базах</span></div>
       <div class="stat"><b>0</b><span>втрачених або змінених рядків</span></div>
       <div class="stat"><b>3,9 млн</b><span>рядків перенесено та звірено за один запуск</span></div>
-      <div class="stat"><b>404</b><span>автоматичні тести</span></div>
+      <div class="stat"><b>488</b><span>автоматичних тестів</span></div>
     </div>
 
     <div class="table-wrap">
@@ -271,11 +271,11 @@ Migrated employees → PostgreSQL:
         </ul>
       </div>
       <div class="panel limit">
-        <h3>Поточні обмеження (v0.6)</h3>
+        <h3>Поточні обмеження (v0.7)</h3>
         <ul>
           <li>Живої реплікації поки немає: на час копіювання заплануйте коротку паузу для запису.</li>
           <li>Збережені процедури й тригери не перекладаються автоматично: їхній код зберігається для переписування.</li>
-          <li>Лише Linux і Windows на x86-64 (без Alpine та ARM); інтерфейс англійською.</li>
+          <li>Linux (x86-64, ARM64 у beta; без Alpine) і Windows; інтерфейс англійською.</li>
           <li>Аудит Supabase у стадії beta й перевіряє базу, а не код вашого застосунку.</li>
         </ul>
       </div>
@@ -289,6 +289,8 @@ Migrated employees → PostgreSQL:
           <tr><td>Готовність до оновлення (MySQL 8.4, PostgreSQL 14–19)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           <tr><td>Звіт про безпеку Supabase</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           <tr><td>Перенесення в PostgreSQL зі звіркою кожного рядка</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Перевірка перенесення, зробленого будь-якою програмою: що не збіглося</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Які саме рядки відрізняються, з прикладами</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Репетиція оновлення на копії в Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Скрипт виправлень для Supabase</td><td class="no">—</td><td class="yes">✓</td></tr>
         </tbody>
@@ -306,6 +308,7 @@ Migrated employees → PostgreSQL:
         <ul>
           <li>Аудит вашої бази перед міграцією з письмовим планом</li>
           <li>Перенесення MySQL / MariaDB / SQLite → PostgreSQL зі звіркою</li>
+          <li>Незалежна перевірка перенесення, яке ви вже зробили</li>
           <li>Перевірка оновлення MySQL 8.4 або PostgreSQL з репетицією</li>
           <li>Перевірка безпеки Supabase</li>
         </ul>
@@ -322,7 +325,7 @@ Migrated employees → PostgreSQL:
 
 <footer>
   <div class="wrap">
-    <span>m2p · v0.6 beta · <a href="changelog.html">Що нового</a></span>
+    <span>m2p · v0.7 beta · <a href="changelog.html">Що нового</a></span>
     <span>MySQL, MariaDB, PostgreSQL, SQLite і Supabase є торговельними марками їхніх власників. m2p — незалежний інструмент, не пов’язаний із ними.</span>
   </div>
 </footer>
