@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>m2p — know what breaks before you migrate to PostgreSQL</title>
 <meta name="description" content="m2p audits MySQL, MariaDB and SQLite databases before a move to PostgreSQL, migrates them with row-by-row verification and checks MySQL 8.4 and PostgreSQL major upgrades. Readable reports, read-only checks.">
-<meta property="og:title" content="m2p — know what breaks before you migrate to PostgreSQL">
+<meta property="og:title" content="m2p — checks and moves databases, and proves nothing was lost">
 <meta property="og:description" content="Pre-migration audit, verified migration and upgrade checks for MySQL, MariaDB, SQLite and PostgreSQL.">
 <meta property="og:image" content="https://s1lentrunner.github.io/m2p/assets/img/audit.png">
 <link rel="alternate" hreflang="en" href="https://s1lentrunner.github.io/m2p/">
@@ -35,12 +35,12 @@
 <section class="hero" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.6 beta · Windows &amp; Linux</span>
+      <span class="badge">v0.6 beta · Linux &amp; Windows</span>
       <div class="release">
         <a href="changelog.html">Changelog</a>
         <span>Last updated: December 20, 2026</span>
       </div>
-      <h1>Know what breaks <em>before</em> you migrate to PostgreSQL.</h1>
+      <h1>Checks and moves databases — and <em>proves</em> nothing was lost.</h1>
       <p class="lead">m2p audits MySQL, MariaDB and SQLite databases, moves them to PostgreSQL with
         row-by-row verification, and checks MySQL 8.4 and PostgreSQL major upgrades.
         Every run ends with a report a human can read.</p>
@@ -99,7 +99,7 @@ Migrated employees → PostgreSQL:
   <div class="wrap">
     <div class="eyebrow">Tools</div>
     <h2>One program, four checks</h2>
-    <p class="sub">A single file for Windows or Linux. Nothing else to install.</p>
+    <p class="sub">A single file for Linux or Windows. Nothing else to install.</p>
     <div class="tools">
       <div class="tool">
         <div class="head"><h3>Pre-migration audit</h3><span class="tag free">Free</span></div>
@@ -275,7 +275,7 @@ Migrated employees → PostgreSQL:
         <ul>
           <li>No live replication yet: plan a short write freeze for the copy.</li>
           <li>Stored procedures and triggers are not auto-translated — their code is exported for rewriting.</li>
-          <li>Windows and Linux on x86-64 only (no Alpine or ARM); English interface.</li>
+          <li>Linux and Windows on x86-64 only (no Alpine or ARM); English interface.</li>
           <li>Supabase audit is in beta and works on the database level, not on your app code.</li>
         </ul>
       </div>

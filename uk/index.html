@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>m2p — дізнайтеся, що зламається, ще до переїзду на PostgreSQL</title>
 <meta name="description" content="m2p перевіряє бази MySQL, MariaDB і SQLite перед переїздом на PostgreSQL, переносить їх зі звіркою кожного рядка та перевіряє готовність до оновлення MySQL 8.4 і PostgreSQL. Зрозумілі звіти, перевірки лише на читання.">
-<meta property="og:title" content="m2p — дізнайтеся, що зламається, ще до переїзду на PostgreSQL">
+<meta property="og:title" content="m2p — перевіряє й переносить бази даних і доводить, що нічого не загубилося">
 <meta property="og:description" content="Аудит перед міграцією, перенесення зі звіркою та перевірка оновлень для MySQL, MariaDB, SQLite і PostgreSQL.">
 <meta property="og:image" content="https://s1lentrunner.github.io/m2p/assets/img/audit.png">
 <link rel="alternate" hreflang="en" href="https://s1lentrunner.github.io/m2p/">
@@ -35,12 +35,12 @@
 <section class="hero" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.6 beta · Windows і Linux</span>
+      <span class="badge">v0.6 beta · Linux і Windows</span>
       <div class="release">
         <a href="changelog.html">Що нового</a>
         <span>Останнє оновлення: 20 грудня 2026</span>
       </div>
-      <h1>Дізнайтеся, що зламається, <em>ще до</em> переїзду на PostgreSQL.</h1>
+      <h1>Перевіряє й переносить бази даних — і <em>доводить</em>, що нічого не загубилося.</h1>
       <p class="lead">m2p перевіряє бази MySQL, MariaDB і SQLite, переносить їх у PostgreSQL зі звіркою
         кожного рядка та перевіряє готовність до оновлення на MySQL 8.4 і нові версії PostgreSQL.
         Після кожного запуску ви отримуєте звіт, зрозумілий людині.</p>
@@ -99,7 +99,7 @@ Migrated employees → PostgreSQL:
   <div class="wrap">
     <div class="eyebrow">Інструменти</div>
     <h2>Одна програма, чотири перевірки</h2>
-    <p class="sub">Один файл для Windows або Linux. Більше нічого встановлювати не потрібно.</p>
+    <p class="sub">Один файл для Linux або Windows. Більше нічого встановлювати не потрібно.</p>
     <div class="tools">
       <div class="tool">
         <div class="head"><h3>Аудит перед міграцією</h3><span class="tag free">Free</span></div>
@@ -275,7 +275,7 @@ Migrated employees → PostgreSQL:
         <ul>
           <li>Живої реплікації поки немає: на час копіювання заплануйте коротку паузу для запису.</li>
           <li>Збережені процедури й тригери не перекладаються автоматично: їхній код зберігається для переписування.</li>
-          <li>Лише Windows і Linux на x86-64 (без Alpine та ARM); інтерфейс англійською.</li>
+          <li>Лише Linux і Windows на x86-64 (без Alpine та ARM); інтерфейс англійською.</li>
           <li>Аудит Supabase у стадії beta й перевіряє базу, а не код вашого застосунку.</li>
         </ul>
       </div>
