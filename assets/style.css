@@ -172,6 +172,10 @@ td .src { display: block; color: var(--muted); font-size: 13px; }
 .yes { color: var(--sage-ink); font-weight: 700; }
 .no { color: #b9bcc3; }
 
+/* services */
+.services .price { font: 700 16px var(--mono); white-space: nowrap; }
+.services .days { color: var(--muted); white-space: nowrap; }
+
 /* contact */
 .contact { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 40px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
 .contact h2 { margin-top: 0; }
@@ -216,6 +220,12 @@ footer a { color: inherit; }
   .shot .img { height: 220px; }
   .contact { padding: 26px; }
   .log > li { grid-template-columns: 1fr; gap: 8px; }
+  .services thead { display: none; }
+  .services table, .services tbody { display: block; }
+  .services tr { display: grid; grid-template-columns: 1fr auto; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .services tr:last-child { border-bottom: 0; }
+  .services td { border: 0; padding: 4px 14px; }
+  .services td:nth-child(1), .services td:nth-child(2) { grid-column: 1 / -1; }
   th, td { padding: 10px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {

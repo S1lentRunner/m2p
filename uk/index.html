@@ -23,6 +23,7 @@
       <a href="#tools">Інструменти</a>
       <a href="#tested">Тести</a>
       <a href="#reports">Звіти</a>
+      <a href="#services">Послуги</a>
       <a href="#safety">Безпека</a>
       <a href="#contact">Контакти</a>
     </nav>
@@ -38,7 +39,7 @@
       <span class="badge">v0.7.3 beta · Linux і Windows</span>
       <div class="release">
         <a href="changelog.html">Що нового</a>
-        <span>Останнє оновлення: 20 грудня 2026</span>
+        <span>Останнє оновлення: 21 грудня 2026</span>
       </div>
       <h1>Перевіряє й переносить бази даних — і <em>доводить</em>, що нічого не загубилося.</h1>
       <p class="lead">m2p перевіряє бази MySQL, MariaDB і SQLite, переносить їх у PostgreSQL зі звіркою
@@ -161,7 +162,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>запуск на 5 навчальних базах</span></div>
       <div class="stat"><b>0</b><span>втрачених або змінених рядків</span></div>
       <div class="stat"><b>3,9 млн</b><span>рядків перенесено та звірено за один запуск</span></div>
-      <div class="stat"><b>672</b><span>автоматичних тестів</span></div>
+      <div class="stat"><b>701</b><span>автоматичних тестів</span></div>
     </div>
 
     <div class="table-wrap">
@@ -230,11 +231,39 @@ Migrated employees → PostgreSQL:
         <div class="img"><img src="../assets/img/uk/supabase.png" alt="Звіт аудиту безпеки Supabase: що відкриває API" loading="lazy"></div>
         <div class="cap"><b>Аудит безпеки Supabase</b><span>Навмисно вразливий демонстраційний проєкт</span></div>
       </a>
+      <a class="shot" href="samples/verify-mysql-sakila.html" target="_blank" rel="noopener">
+        <div class="img"><img src="../assets/img/uk/verify.png" alt="Звіт перевірки, яка порівнює готове перенесення з джерелом" loading="lazy"></div>
+        <div class="cap"><b>Перевірка готового перенесення</b><span>Демонстраційна копія, навмисно зіпсована: зниклі рядки, обрізаний текст, зсунутий час</span></div>
+      </a>
+      <a class="shot" href="samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">
+        <div class="img"><img src="../assets/img/uk/upgrade-mysql.png" alt="Звіт про готовність до оновлення з MySQL 8.0 на 8.4" loading="lazy"></div>
+        <div class="cap"><b>Перевірка оновлення MySQL 8.0 → 8.4</b><span>Sakila, з репетицією на справжньому сервері 8.4</span></div>
+      </a>
     </div>
     <div class="more-reports">
       <a class="chip" href="samples/migration-mysql-employees-3.9M-rows.html" target="_blank" rel="noopener">перенесення · employees · 3,9 млн рядків</a>
-      <a class="chip" href="samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">перевірка оновлення · MySQL 8.0 → 8.4</a>
     </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="eyebrow">Послуги</div>
+    <h2>Що я можу зробити для вас</h2>
+    <p class="sub">Кожна послуга завершується звітом, як у прикладах вище. Там, де не треба нічого записувати, достатньо доступу лише для читання.</p>
+    <div class="table-wrap services">
+      <table>
+        <thead><tr><th>Послуга</th><th>Що ви отримуєте</th><th>Термін</th><th>Ціна</th></tr></thead>
+        <tbody>
+          <tr><td><span class="db">Перенесення в PostgreSQL</span><span class="src">MySQL, MariaDB, SQLite</span></td><td>Готова база PostgreSQL, звіт аудиту та звіт про звірку кожного рядка</td><td class="days">від 3 днів</td><td class="price">від $95</td></tr>
+          <tr><td><span class="db">Перевірка готового перенесення</span><span class="src">зробленого будь-чим і будь-ким</span></td><td>Кожен рядок порівняно з джерелом: що зникло, що змінилося, що виправити</td><td class="days">від 2 днів</td><td class="price">від $59</td></tr>
+          <tr><td><span class="db">Аудит перед перенесенням</span><span class="src">MySQL, MariaDB, SQLite</span></td><td>Що зламається і наскільки складним буде перенесення. Якщо замовите перенесення, цю суму буде вирахувано</td><td class="days">2 дні</td><td class="price">$49</td></tr>
+          <tr><td><span class="db">Перевірка оновлення</span><span class="src">MySQL 8.4, PostgreSQL 14–19</span></td><td>Що завадить оновленню і як це виправити; від $129 з пробним оновленням копії</td><td class="days">від 2 днів</td><td class="price">від $49</td></tr>
+          <tr><td><span class="db">Перевірка безпеки Supabase</span><span class="src">на рівні бази даних</span></td><td>Що можуть прочитати сторонні та зареєстровані користувачі; скрипт виправлень за доплату</td><td class="days">2 дні</td><td class="price">від $49</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Перевірено на базах до 20 ГБ. Остаточна ціна залежить від розміру, узгоджуємо її до початку роботи.</p>
   </div>
 </section>
 
@@ -305,13 +334,7 @@ Migrated employees → PostgreSQL:
       <div>
         <div class="eyebrow">Співпраця</div>
         <h2>Хочете, щоб це зробили за вас?</h2>
-        <ul>
-          <li>Аудит вашої бази перед міграцією з письмовим планом</li>
-          <li>Перенесення MySQL / MariaDB / SQLite → PostgreSQL зі звіркою</li>
-          <li>Незалежна перевірка перенесення, яке ви вже зробили</li>
-          <li>Перевірка оновлення MySQL 8.4 або PostgreSQL з репетицією</li>
-          <li>Перевірка безпеки Supabase</li>
-        </ul>
+        <p>Напишіть, яка у вас база, приблизний розмір і що потрібно. У відповідь надішлю ціну й термін.</p>
         <p class="note">m2p зараз у закритому бета-тестуванні. Щоб спробувати, напишіть мені на Fiverr.</p>
       </div>
       <div class="cta">

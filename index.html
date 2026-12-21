@@ -23,6 +23,7 @@
       <a href="#tools">Tools</a>
       <a href="#tested">Tests</a>
       <a href="#reports">Reports</a>
+      <a href="#services">Services</a>
       <a href="#safety">Safety</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -38,7 +39,7 @@
       <span class="badge">v0.7.3 beta · Linux &amp; Windows</span>
       <div class="release">
         <a href="changelog.html">Changelog</a>
-        <span>Last updated: December 20, 2026</span>
+        <span>Last updated: December 21, 2026</span>
       </div>
       <h1>Checks and moves databases — and <em>proves</em> nothing was lost.</h1>
       <p class="lead">m2p audits MySQL, MariaDB and SQLite databases, moves them to PostgreSQL with
@@ -161,7 +162,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>runs on 5 sample databases</span></div>
       <div class="stat"><b>0</b><span>rows lost or changed</span></div>
       <div class="stat"><b>3.9 M</b><span>rows migrated and verified in one run</span></div>
-      <div class="stat"><b>672</b><span>automated tests</span></div>
+      <div class="stat"><b>701</b><span>automated tests</span></div>
     </div>
 
     <div class="table-wrap">
@@ -230,11 +231,39 @@ Migrated employees → PostgreSQL:
         <div class="img"><img src="assets/img/supabase.png" alt="Supabase security audit report showing what the API exposes" loading="lazy"></div>
         <div class="cap"><b>Supabase security audit</b><span>A deliberately vulnerable demo project</span></div>
       </a>
+      <a class="shot" href="samples/verify-mysql-sakila.html" target="_blank" rel="noopener">
+        <div class="img"><img src="assets/img/verify.png" alt="Report of a check that compares a finished migration with the source" loading="lazy"></div>
+        <div class="cap"><b>Check of a finished migration</b><span>A demo copy damaged on purpose: lost rows, cut text, shifted time</span></div>
+      </a>
+      <a class="shot" href="samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">
+        <div class="img"><img src="assets/img/upgrade-mysql.png" alt="MySQL 8.0 to 8.4 upgrade readiness report" loading="lazy"></div>
+        <div class="cap"><b>MySQL 8.0 → 8.4 upgrade check</b><span>Sakila, with a rehearsal on a real 8.4 server</span></div>
+      </a>
     </div>
     <div class="more-reports">
       <a class="chip" href="samples/migration-mysql-employees-3.9M-rows.html" target="_blank" rel="noopener">migration · employees · 3.9M rows</a>
-      <a class="chip" href="samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">upgrade check · MySQL 8.0 → 8.4</a>
     </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="eyebrow">Services</div>
+    <h2>What I can do for you</h2>
+    <p class="sub">Every service ends with a report like the ones above. Access is read-only wherever nothing has to be written.</p>
+    <div class="table-wrap services">
+      <table>
+        <thead><tr><th>Service</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td><span class="db">Migration to PostgreSQL</span><span class="src">MySQL, MariaDB, SQLite</span></td><td>A working PostgreSQL database, an audit report and a row-by-row verification report</td><td class="days">from 3 days</td><td class="price">from $95</td></tr>
+          <tr><td><span class="db">Check of a finished migration</span><span class="src">done with any tool or by any developer</span></td><td>Every row compared with the source: what is missing, what changed, what to fix</td><td class="days">from 2 days</td><td class="price">from $59</td></tr>
+          <tr><td><span class="db">Pre-migration audit</span><span class="src">MySQL, MariaDB, SQLite</span></td><td>What will break and how hard the move is. The price is deducted if you order the migration</td><td class="days">2 days</td><td class="price">$49</td></tr>
+          <tr><td><span class="db">Upgrade check</span><span class="src">MySQL 8.4, PostgreSQL 14–19</span></td><td>What stops the upgrade and how to fix it; from $129 with a test upgrade of a copy</td><td class="days">from 2 days</td><td class="price">from $49</td></tr>
+          <tr><td><span class="db">Supabase security check</span><span class="src">database level</span></td><td>What strangers and signed-in users can read; a fix script is available as an extra</td><td class="days">2 days</td><td class="price">from $49</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Tested on databases up to 20 GB. The final price depends on the size and is agreed before the work starts.</p>
   </div>
 </section>
 
@@ -305,13 +334,7 @@ Migrated employees → PostgreSQL:
       <div>
         <div class="eyebrow">Work with me</div>
         <h2>Prefer it done for you?</h2>
-        <ul>
-          <li>Migration audit of your database with a written plan</li>
-          <li>MySQL / MariaDB / SQLite → PostgreSQL migration, verified</li>
-          <li>Independent check of a migration you already did</li>
-          <li>MySQL 8.4 or PostgreSQL upgrade check with a rehearsal</li>
-          <li>Supabase security review</li>
-        </ul>
+        <p>Write what database you have, its approximate size and what you need. I will answer with a price and a time.</p>
         <p class="note">m2p is in closed beta. To try it, send a message on Fiverr.</p>
       </div>
       <div class="cta">
