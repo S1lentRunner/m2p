@@ -36,10 +36,10 @@
 <section class="hero" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.7.3 beta · Linux &amp; Windows</span>
+      <span class="badge">v0.8 beta · Linux &amp; Windows</span>
       <div class="release">
         <a href="changelog.html">Changelog</a>
-        <span>Last updated: December 21, 2026</span>
+        <span>Last updated: December 22, 2026</span>
       </div>
       <h1>Checks and moves databases — and <em>proves</em> nothing was lost.</h1>
       <p class="lead">m2p audits MySQL, MariaDB and SQLite databases, moves them to PostgreSQL with
@@ -99,7 +99,7 @@ Migrated employees → PostgreSQL:
 <section id="tools">
   <div class="wrap">
     <div class="eyebrow">Tools</div>
-    <h2>One program, four checks</h2>
+    <h2>One program for the whole move</h2>
     <p class="sub">A single file for Linux or Windows. Nothing else to install.</p>
     <div class="tools">
       <div class="tool">
@@ -121,9 +121,30 @@ Migrated employees → PostgreSQL:
           <li>Types translated with a log of every change</li>
           <li>Keys, indexes, foreign keys, identity sequences</li>
           <li>Row-by-row verification of every table</li>
+          <li>Views, triggers, procedures and functions converted where possible</li>
           <li>Large databases: an interrupted migration continues where it stopped</li>
         </ul>
         <div class="cmd">m2p migrate --source … --target postgresql://…</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Application code check</h3><span class="tag free">Free</span><span class="tag pro">drafts: Pro</span></div>
+        <p>Finds the MySQL queries in your source code that will break in PostgreSQL. No database needed; the code is only read.</p>
+        <ul>
+          <li>The file, the line, the reason and what to write instead</li>
+          <li>Queries that do not fail but answer differently</li>
+          <li>PHP, Python, JavaScript, Java, C#, Go, Ruby and more</li>
+        </ul>
+        <div class="cmd">m2p code-check /var/www/shop</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Migration with a short stop</h3><span class="tag beta">beta</span><span class="tag pro">Pro</span></div>
+        <p>MySQL and MariaDB. The database is copied while your application keeps working; you stop writes only for the final switch-over.</p>
+        <ul>
+          <li>Shows how far the copy is behind</li>
+          <li>Refuses to switch while something is still being written</li>
+          <li>After a lost connection it continues where it stopped</li>
+        </ul>
+        <div class="cmd">m2p migrate --live --source … --target …</div>
       </div>
       <div class="tool">
         <div class="head"><h3>Upgrade readiness</h3><span class="tag free">Free</span><span class="tag pro">rehearsal: Pro</span></div>
@@ -162,7 +183,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>runs on 5 sample databases</span></div>
       <div class="stat"><b>0</b><span>rows lost or changed</span></div>
       <div class="stat"><b>3.9 M</b><span>rows migrated and verified in one run</span></div>
-      <div class="stat"><b>701</b><span>automated tests</span></div>
+      <div class="stat"><b>797</b><span>automated tests</span></div>
     </div>
 
     <div class="table-wrap">
@@ -300,10 +321,11 @@ Migrated employees → PostgreSQL:
         </ul>
       </div>
       <div class="panel limit">
-        <h3>Current limits (v0.7.3)</h3>
+        <h3>Current limits (v0.8)</h3>
         <ul>
-          <li>No live replication yet: plan a short write freeze for the copy.</li>
-          <li>Stored procedures and complex triggers are not auto-translated — their code is exported for rewriting. Simple MySQL and MariaDB triggers are converted; review them once.</li>
+          <li>Migration with a short stop is in beta: it has not been tested on large databases under real load. Zero downtime does not exist: writes always stop for the switch-over.</li>
+          <li>Procedures, functions and triggers are converted only when m2p fully understands them; review them once. The rest is exported with the reason, for rewriting by hand.</li>
+          <li>The code check does not see queries built by an ORM.</li>
           <li>Linux (x86-64, ARM64 in beta; no Alpine) and Windows; English interface.</li>
           <li>Supabase audit is in beta and works on the database level, not on your app code.</li>
         </ul>
@@ -319,6 +341,9 @@ Migrated employees → PostgreSQL:
           <tr><td>Supabase security report</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           <tr><td>Migration to PostgreSQL with row-by-row verification</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Check of a migration done with any tool: what does not match</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>MySQL queries in your application code: what breaks and where</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Drafts of those queries for PostgreSQL</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Migration with a short stop (beta)</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>The exact rows that differ, with examples</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Upgrade rehearsal on a copy in Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Supabase fix script</td><td class="no">—</td><td class="yes">✓</td></tr>
@@ -348,7 +373,7 @@ Migrated employees → PostgreSQL:
 
 <footer>
   <div class="wrap">
-    <span>m2p · v0.7.3 beta · <a href="changelog.html">Changelog</a></span>
+    <span>m2p · v0.8 beta · <a href="changelog.html">Changelog</a></span>
     <span>MySQL, MariaDB, PostgreSQL, SQLite and Supabase are trademarks of their owners. m2p is an independent tool, not affiliated with them.</span>
   </div>
 </footer>
