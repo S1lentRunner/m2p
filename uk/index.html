@@ -36,7 +36,7 @@
 <section class="hero" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.8 beta · Linux і Windows</span>
+      <span class="badge">v0.9 beta · Linux і Windows</span>
       <div class="release">
         <a href="changelog.html">Що нового</a>
         <span>Останнє оновлення: 22 грудня 2026</span>
@@ -59,7 +59,7 @@ Migration complexity: <span class="ok">LOW</span>
 
 <span class="p">&gt;</span> m2p migrate --source … --target postgresql://…
 Migrated employees → PostgreSQL:
-  6 tables, 3 919 015 rows, 81 s
+  6 tables, 3 919 015 rows, 22 s
 <span class="ok">VERIFICATION: all match</span>
   <span class="dim">[i ]</span> ENUM → text with a CHECK: employees.gender
 <span class="dim">Report saved: reports/migration-employees.html</span>
@@ -121,6 +121,7 @@ Migrated employees → PostgreSQL:
           <li>Перетворення типів із журналом кожної зміни</li>
           <li>Ключі, індекси, зовнішні ключі, лічильники identity</li>
           <li>Звірка кожного рядка кожної таблиці</li>
+          <li>Швидко: 3,9 млн рядків перенесено і звірено менш ніж за пів хвилини на ноутбуці</li>
           <li>View, тригери, процедури та функції перекладаються, де це можливо</li>
           <li>Великі бази: перерване перенесення продовжується з місця зупинки</li>
         </ul>
@@ -132,6 +133,7 @@ Migrated employees → PostgreSQL:
         <ul>
           <li>Файл, рядок, причина і чим замінити</li>
           <li>Запити, які не впадуть, але дадуть іншу відповідь</li>
+          <li>Файл із виправленнями простих місць (Pro)</li>
           <li>PHP, Python, JavaScript, Java, C#, Go, Ruby та інші</li>
         </ul>
         <div class="cmd">m2p code-check /var/www/shop</div>
@@ -183,7 +185,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>запуск на 5 навчальних базах</span></div>
       <div class="stat"><b>0</b><span>втрачених або змінених рядків</span></div>
       <div class="stat"><b>3,9 млн</b><span>рядків перенесено та звірено за один запуск</span></div>
-      <div class="stat"><b>797</b><span>автоматичних тестів</span></div>
+      <div class="stat"><b>811</b><span>автоматичних тестів</span></div>
     </div>
 
     <div class="table-wrap">
@@ -200,7 +202,7 @@ Migrated employees → PostgreSQL:
             <td><span class="db">Employees</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
             <td>аудит, перенесення, репетиція MySQL 8.4</td>
             <td class="num">6</td><td class="num">3 919 015</td>
-            <td><span class="ok">усе збігається</span> · 1 хв 21 с · репетиція 43 с</td>
+            <td><span class="ok">усе збігається</span> · 22 с разом зі звіркою · репетиція 43 с</td>
           </tr>
           <tr>
             <td><span class="db">Chinook</span><span class="src">MySQL · MariaDB · SQLite</span></td>
@@ -321,7 +323,7 @@ Migrated employees → PostgreSQL:
         </ul>
       </div>
       <div class="panel limit">
-        <h3>Поточні обмеження (v0.8)</h3>
+        <h3>Поточні обмеження (v0.9)</h3>
         <ul>
           <li>Перенесення з короткою зупинкою у стадії beta: на великих базах під справжнім навантаженням його ще не перевіряли. Зовсім без зупинки не буває: на час перемикання запис завжди зупиняють.</li>
           <li>Процедури, функції та тригери перекладаються, лише якщо m2p повністю їх розуміє; перегляньте їх один раз. Код решти зберігається разом із причиною, щоб переписати вручну.</li>
@@ -342,7 +344,7 @@ Migrated employees → PostgreSQL:
           <tr><td>Перенесення в PostgreSQL зі звіркою кожного рядка</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Перевірка перенесення, зробленого будь-якою програмою: що не збіглося</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           <tr><td>Запити MySQL у коді застосунку: що зламається і де</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Чернетки цих запитів для PostgreSQL</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Чернетки цих запитів для PostgreSQL і файл виправлень для простих</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Перенесення з короткою зупинкою (beta)</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Які саме рядки відрізняються, з прикладами</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Репетиція оновлення на копії в Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
@@ -373,7 +375,7 @@ Migrated employees → PostgreSQL:
 
 <footer>
   <div class="wrap">
-    <span>m2p · v0.8 beta · <a href="changelog.html">Що нового</a></span>
+    <span>m2p · v0.9 beta · <a href="changelog.html">Що нового</a></span>
     <span>MySQL, MariaDB, PostgreSQL, SQLite і Supabase є торговельними марками їхніх власників. m2p — незалежний інструмент, не пов’язаний із ними.</span>
   </div>
 </footer>

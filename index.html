@@ -36,7 +36,7 @@
 <section class="hero" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.8 beta · Linux &amp; Windows</span>
+      <span class="badge">v0.9 beta · Linux &amp; Windows</span>
       <div class="release">
         <a href="changelog.html">Changelog</a>
         <span>Last updated: December 22, 2026</span>
@@ -59,7 +59,7 @@ Migration complexity: <span class="ok">LOW</span>
 
 <span class="p">&gt;</span> m2p migrate --source … --target postgresql://…
 Migrated employees → PostgreSQL:
-  6 tables, 3 919 015 rows, 81 s
+  6 tables, 3 919 015 rows, 22 s
 <span class="ok">VERIFICATION: all match</span>
   <span class="dim">[i ]</span> ENUM → text with a CHECK: employees.gender
 <span class="dim">Report saved: reports/migration-employees.html</span>
@@ -121,6 +121,7 @@ Migrated employees → PostgreSQL:
           <li>Types translated with a log of every change</li>
           <li>Keys, indexes, foreign keys, identity sequences</li>
           <li>Row-by-row verification of every table</li>
+          <li>Fast: 3.9 million rows moved and verified in under half a minute on a laptop</li>
           <li>Views, triggers, procedures and functions converted where possible</li>
           <li>Large databases: an interrupted migration continues where it stopped</li>
         </ul>
@@ -132,6 +133,7 @@ Migrated employees → PostgreSQL:
         <ul>
           <li>The file, the line, the reason and what to write instead</li>
           <li>Queries that do not fail but answer differently</li>
+          <li>A patch file with fixes for the simple cases (Pro)</li>
           <li>PHP, Python, JavaScript, Java, C#, Go, Ruby and more</li>
         </ul>
         <div class="cmd">m2p code-check /var/www/shop</div>
@@ -183,7 +185,7 @@ Migrated employees → PostgreSQL:
       <div class="stat"><b>21</b><span>runs on 5 sample databases</span></div>
       <div class="stat"><b>0</b><span>rows lost or changed</span></div>
       <div class="stat"><b>3.9 M</b><span>rows migrated and verified in one run</span></div>
-      <div class="stat"><b>797</b><span>automated tests</span></div>
+      <div class="stat"><b>811</b><span>automated tests</span></div>
     </div>
 
     <div class="table-wrap">
@@ -200,7 +202,7 @@ Migrated employees → PostgreSQL:
             <td><span class="db">Employees</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
             <td>audit, migration, MySQL 8.4 rehearsal</td>
             <td class="num">6</td><td class="num">3 919 015</td>
-            <td><span class="ok">all match</span> · 1 min 21 s · rehearsal 43 s</td>
+            <td><span class="ok">all match</span> · 22 s with verification · rehearsal 43 s</td>
           </tr>
           <tr>
             <td><span class="db">Chinook</span><span class="src">MySQL · MariaDB · SQLite</span></td>
@@ -321,7 +323,7 @@ Migrated employees → PostgreSQL:
         </ul>
       </div>
       <div class="panel limit">
-        <h3>Current limits (v0.8)</h3>
+        <h3>Current limits (v0.9)</h3>
         <ul>
           <li>Migration with a short stop is in beta: it has not been tested on large databases under real load. Zero downtime does not exist: writes always stop for the switch-over.</li>
           <li>Procedures, functions and triggers are converted only when m2p fully understands them; review them once. The rest is exported with the reason, for rewriting by hand.</li>
@@ -342,7 +344,7 @@ Migrated employees → PostgreSQL:
           <tr><td>Migration to PostgreSQL with row-by-row verification</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Check of a migration done with any tool: what does not match</td><td class="yes">✓</td><td class="yes">✓</td></tr>
           <tr><td>MySQL queries in your application code: what breaks and where</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Drafts of those queries for PostgreSQL</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Drafts of those queries for PostgreSQL and a patch file for the simple ones</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Migration with a short stop (beta)</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>The exact rows that differ, with examples</td><td class="no">—</td><td class="yes">✓</td></tr>
           <tr><td>Upgrade rehearsal on a copy in Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
@@ -373,7 +375,7 @@ Migrated employees → PostgreSQL:
 
 <footer>
   <div class="wrap">
-    <span>m2p · v0.8 beta · <a href="changelog.html">Changelog</a></span>
+    <span>m2p · v0.9 beta · <a href="changelog.html">Changelog</a></span>
     <span>MySQL, MariaDB, PostgreSQL, SQLite and Supabase are trademarks of their owners. m2p is an independent tool, not affiliated with them.</span>
   </div>
 </footer>

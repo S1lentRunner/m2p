@@ -64,18 +64,18 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 <main>
   <h1>Migration report: MySQL/MariaDB → PostgreSQL</h1>
   <p class="meta">From: <b>mysql://app@127.0.0.1:3307/employees</b> (MySQL 8.0.46) ·
-     To: <b>postgresql://app:***@127.0.0.1:5433/employees</b> · <b>2026-12-19 18:33 UTC</b></p>
-  <div class="cards"><div class="card "><div class="n">6 / 6</div><div class="l">Tables verified</div></div><div class="card "><div class="n">3 919 015</div><div class="l">Rows</div></div><div class="card "><div class="n">≈146.8 MB</div><div class="l">Size</div></div><div class="card "><div class="n">80.64 s</div><div class="l">Duration</div></div></div>
+     To: <b>postgresql://app:***@127.0.0.1:5433/employees</b> · <b>2026-12-22 14:46 UTC</b></p>
+  <div class="cards"><div class="card "><div class="n">6 / 6</div><div class="l">Tables verified</div></div><div class="card "><div class="n">3 919 015</div><div class="l">Rows</div></div><div class="card "><div class="n">≈146.8 MB</div><div class="l">Size</div></div><div class="card "><div class="n">22.09 s</div><div class="l">Duration</div></div></div>
   <div class="verdict low"><b>✓ Migration complete: data in every table matches the source</b><br>
     <span class="note" style="margin:0">Every column of every row was verified with checksums, accounting for the changes listed below.</span></div>
   
-  <h2>Where the time went</h2><div class="bars"><div class="bar" title="Data check: 4 s · 5%"><span>Data check</span><span class="t"><i style="width:8.8%"></i></span><span class="v">4 s · 5%</span></div><div class="bar" title="Copying: 30 s · 36%"><span>Copying</span><span class="t"><i style="width:61.9%"></i></span><span class="v">30 s · 36%</span></div><div class="bar" title="Indexes and keys: 2 s · 2%"><span>Indexes and keys</span><span class="t"><i style="width:3.1%"></i></span><span class="v">2 s · 2%</span></div><div class="bar" title="Verification: 49 s · 58%"><span>Verification</span><span class="t"><i style="width:100.0%"></i></span><span class="v">49 s · 58%</span></div></div><p class="note" style="margin:8px 0 0">Copy speed: 129 597 rows per second.</p>
+  <h2>Where the time went</h2><div class="bars"><div class="bar" title="Data check: 4 s · 15%"><span>Data check</span><span class="t"><i style="width:22.9%"></i></span><span class="v">4 s · 15%</span></div><div class="bar" title="Copying: 4 s · 14%"><span>Copying</span><span class="t"><i style="width:21.4%"></i></span><span class="v">4 s · 14%</span></div><div class="bar" title="Indexes and keys: 1 s · 6%"><span>Indexes and keys</span><span class="t"><i style="width:8.5%"></i></span><span class="v">1 s · 6%</span></div><div class="bar" title="Verification: 17 s · 65%"><span>Verification</span><span class="t"><i style="width:100.0%"></i></span><span class="v">17 s · 65%</span></div></div><p class="note" style="margin:8px 0 0">Copy speed: 1 076 652 rows per second.</p>
   <h2>Tables</h2>
   
 <div class="scroll"><table>
   <thead><tr><th>Table</th><th>Source rows</th><th>PostgreSQL rows</th>
   <th>Verification</th><th>Copy time</th></tr></thead>
-  <tbody><tr><td class='obj'>departments</td><td class='num'>9</td><td class='num'>9</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.02 s</td></tr><tr><td class='obj'>dept_emp</td><td class='num'>331 603</td><td class='num'>331 603</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>2.48 s</td></tr><tr><td class='obj'>dept_manager</td><td class='num'>24</td><td class='num'>24</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>employees</td><td class='num'>300 024</td><td class='num'>300 024</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>2.7 s</td></tr><tr><td class='obj'>salaries</td><td class='num'>2 844 047</td><td class='num'>2 844 047</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>21.62 s</td></tr><tr><td class='obj'>titles</td><td class='num'>443 308</td><td class='num'>443 308</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>3.41 s</td></tr></tbody>
+  <tbody><tr><td class='obj'>departments</td><td class='num'>9</td><td class='num'>9</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>dept_emp</td><td class='num'>331 603</td><td class='num'>331 603</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.36 s</td></tr><tr><td class='obj'>dept_manager</td><td class='num'>24</td><td class='num'>24</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.0 s</td></tr><tr><td class='obj'>employees</td><td class='num'>300 024</td><td class='num'>300 024</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.45 s</td></tr><tr><td class='obj'>salaries</td><td class='num'>2 844 047</td><td class='num'>2 844 047</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>2.3 s</td></tr><tr><td class='obj'>titles</td><td class='num'>443 308</td><td class='num'>443 308</td><td><span style="color:#1b7f3b">✓ match</span></td><td class='num'>0.53 s</td></tr></tbody>
 </table></div>
   <h2>What changed during migration</h2><p class="empty">Nothing found.</p>
   <h2>Schema decisions</h2>
@@ -84,16 +84,40 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <div class="explain"><div>The list of allowed values is easy to change.</div></div>
   <ul class="objs"><li><span class="obj">employees.gender</span></li></ul>
 </section>
-  <h2>To migrate manually</h2><p class="note" style="margin:0">The source code of these objects is saved to migration-employees-manual.sql.</p>
-<section class="group warning">
-  <header><h3>View</h3><span class="badge">2</span></header>
-  <div class="explain">
-    <div><div class="k">Why it matters</div>View SQL has to be rewritten for PostgreSQL. pgloader silently skips views.</div>
-    <div><div class="k">What we do</div>Rewrite and test against the migrated data.</div>
-  </div>
-  <ul class="objs"><li><span class="obj">current_dept_emp</span><details><summary>show code</summary><pre>select `employees`.`l`.`emp_no` AS `emp_no`,`d`.`dept_no` AS `dept_no`,`employees`.`l`.`from_date` AS `from_date`,`employees`.`l`.`to_date` AS `to_date` from (`employees`.`dept_emp` `d` join `employees`.`dept_emp_latest_date` `l` on(((`d`.`emp_no` = `employees`.`l`.`emp_no`) and (`d`.`from_date` = `employees`.`l`.`from_date`) and (`employees`.`l`.`to_date` = `d`.`to_date`))))</pre></details></li><li><span class="obj">dept_emp_latest_date</span><details><summary>show code</summary><pre>select `employees`.`dept_emp`.`emp_no` AS `emp_no`,max(`employees`.`dept_emp`.`from_date`) AS `from_date`,max(`employees`.`dept_emp`.`to_date`) AS `to_date` from `employees`.`dept_emp` group by `employees`.`dept_emp`.`emp_no`</pre></details></li></ul>
+<section class="group info">
+  <header><h3>Views converted and checked</h3><span class="badge">2</span></header>
+  <div class="explain"><div>Each one returned the same rows in PostgreSQL as in the source (the row count is next to the name). This was checked on the current data: PostgreSQL compares text case-sensitively, MySQL usually does not.</div></div>
+  <ul class="objs"><li><span class="obj">current_dept_emp</span><span class="cnt">rows: 300 024</span><details><summary>show code</summary><pre>CREATE VIEW &quot;public&quot;.&quot;current_dept_emp&quot; (&quot;emp_no&quot;, &quot;dept_no&quot;, &quot;from_date&quot;, &quot;to_date&quot;) AS
+SELECT
+  &quot;l&quot;.&quot;emp_no&quot; AS &quot;emp_no&quot;,
+  &quot;d&quot;.&quot;dept_no&quot; AS &quot;dept_no&quot;,
+  &quot;l&quot;.&quot;from_date&quot; AS &quot;from_date&quot;,
+  &quot;l&quot;.&quot;to_date&quot; AS &quot;to_date&quot;
+FROM (
+  &quot;public&quot;.&quot;dept_emp&quot; AS &quot;d&quot;
+    JOIN &quot;public&quot;.&quot;dept_emp_latest_date&quot; AS &quot;l&quot;
+      ON (
+        (
+          &quot;d&quot;.&quot;emp_no&quot; = &quot;l&quot;.&quot;emp_no&quot;
+        )
+        AND (
+          &quot;d&quot;.&quot;from_date&quot; = &quot;l&quot;.&quot;from_date&quot;
+        )
+        AND (
+          &quot;l&quot;.&quot;to_date&quot; = &quot;d&quot;.&quot;to_date&quot;
+        )
+      )
+)</pre></details></li><li><span class="obj">dept_emp_latest_date</span><span class="cnt">rows: 300 024</span><details><summary>show code</summary><pre>CREATE VIEW &quot;public&quot;.&quot;dept_emp_latest_date&quot; (&quot;emp_no&quot;, &quot;from_date&quot;, &quot;to_date&quot;) AS
+SELECT
+  &quot;dept_emp&quot;.&quot;emp_no&quot; AS &quot;emp_no&quot;,
+  MAX(&quot;dept_emp&quot;.&quot;from_date&quot;) AS &quot;from_date&quot;,
+  MAX(&quot;dept_emp&quot;.&quot;to_date&quot;) AS &quot;to_date&quot;
+FROM &quot;public&quot;.&quot;dept_emp&quot; AS &quot;dept_emp&quot;
+GROUP BY
+  &quot;dept_emp&quot;.&quot;emp_no&quot;</pre></details></li></ul>
 </section>
-  <footer>The audit was read-only: the source database was not modified.<br>Sizes (≈) are approximate: MySQL and MariaDB report them from their statistics.<br>m2p 0.5.0</footer>
+  <h2>To migrate manually</h2><p class="empty">Nothing found.</p>
+  <footer>The audit was read-only: the source database was not modified.<br>Sizes (≈) are approximate: MySQL and MariaDB report them from their statistics.<br>m2p 0.9</footer>
 </main>
 </body>
 </html>
