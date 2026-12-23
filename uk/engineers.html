@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Для інженерів · m2p</title>
+<meta name="description" content="Що вміє програма, на якій тримається послуга, на чому її перевірено і де її межі.">
+<meta property="og:title" content="Для інженерів · m2p">
+<meta property="og:description" content="Що вміє програма, на якій тримається послуга, на чому її перевірено і де її межі.">
+<meta property="og:image" content="https://s1lentrunner.github.io/m2p/assets/img/migration.png">
+<link rel="alternate" hreflang="en" href="https://s1lentrunner.github.io/m2p/engineers.html">
+<link rel="alternate" hreflang="uk" href="https://s1lentrunner.github.io/m2p/uk/engineers.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23232831'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%239cbfae' text-anchor='middle'%3Em2p%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html">m<span>2</span>p</a>
+    <a class="back" href="index.html">← На головну</a>
+    <div class="lang" role="group" aria-label="Language"><a href="../engineers.html" lang="en" hreflang="en" title="English">EN</a><span aria-current="true" title="Українська">UA</span></div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" style="border-top:0">
+  <div class="wrap">
+    <div>
+      <span class="badge">v0.9.3 beta · Linux і Windows</span>
+      <h1 class="page-title">m2p для інженерів</h1>
+      <p class="lead">Що вміє програма, на якій тримається послуга, на чому її перевірено і де її межі.</p>
+      <div class="release"><a href="changelog.html">Що нового</a></div>
+    </div>
+    <div class="terminal" role="img" aria-label="Вивід програми: перенесення 3,9 мільйона рядків зі звіркою"><div class="dots"><i></i><i></i><i></i></div>
+<span class="p">&gt;</span> m2p audit --source mysql://app:***@db/employees
+Audit of employees (MySQL 8.0): 6 tables, 3 919 015 rows
+Migration complexity: <span class="ok">LOW</span>
+  <span class="w">[! ]</span> View: current_dept_emp, dept_emp_latest_date
+  <span class="dim">[i ]</span> ENUM: employees.gender
+
+<span class="p">&gt;</span> m2p migrate --source … --target postgresql://…
+Migrated employees → PostgreSQL:
+  6 tables, 3 919 015 rows, 22 s
+<span class="ok">VERIFICATION: all match</span>
+  <span class="dim">[i ]</span> ENUM → text with a CHECK: employees.gender
+<span class="dim">Report saved: reports/migration-employees.html</span>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">Як це працює</div>
+    <h2>Перевірити. Перенести. Довести.</h2>
+    <p class="sub">Більшість інструментів копіює дані й сподівається на краще. m2p спершу показує, що зламається,
+      а потім підтверджує, що кожен рядок доїхав без змін.</p>
+    <div class="flow">
+      <div>
+        <div class="n">01 · лише читання</div>
+        <h3>Аудит</h3>
+        <p>Читає структуру бази та самі дані. Знаходить нульові дати, зіпсовані кодування, значення, які PostgreSQL
+          не прийме, конфлікти назв і код, який доведеться переписати. І чесно показує, що <em>не</em> перевірялося.</p>
+      </div>
+      <div>
+        <div class="n">02 · у порожню базу</div>
+        <h3>Перенесення</h3>
+        <p>Створює в PostgreSQL таблиці, ключі та індекси, копіює дані й записує кожну зміну, яку довелося зробити,
+          наприклад <code>ENUM → text + CHECK</code>. Не чіпає базу, у якій уже є таблиці.</p>
+      </div>
+      <div>
+        <div class="n">03 · кожна таблиця</div>
+        <h3>Звірка</h3>
+        <p>Порівнює стару й нову базу таблиця за таблицею, рядок за рядком. У звіті буде
+          <code>all match</code> («усе збігається») або точне місце розбіжності.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <div class="eyebrow">Інструменти</div>
+    <h2>Одна програма для всього переїзду</h2>
+    <p class="sub">Один файл для Linux або Windows. Більше нічого встановлювати не потрібно.</p>
+    <div class="tools">
+      <div class="tool">
+        <div class="head"><h3>Аудит перед міграцією</h3><span class="tag free">Free</span></div>
+        <p>MySQL, MariaDB або SQLite → PostgreSQL. Оцінка складності та всі проблеми за рівнем важливості:
+          <em>чому це важливо</em> і <em>що робити</em>.</p>
+        <ul>
+          <li>Дані: нульові дати, NUL-байти, некоректний UTF-8, завеликі числа, рядки-сироти</li>
+          <li>Структура: ENUM/SET, беззнакові типи, правила сортування, зарезервовані слова</li>
+          <li>Код, який треба переписати: view, процедури, тригери, події</li>
+        </ul>
+        <div class="cmd">m2p audit --source mysql://user@host/db</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Перенесення зі звіркою</h3><span class="tag pro">Pro</span></div>
+        <p>Копіює базу в PostgreSQL і звіряє результат. Ви отримуєте звіт про перенесення та файл
+          з оригінальним кодом усього, що потребує ручної роботи.</p>
+        <ul>
+          <li>Перетворення типів із журналом кожної зміни</li>
+          <li>Ключі, індекси, зовнішні ключі, лічильники identity</li>
+          <li>Таблиці із секціями залишаються із секціями; якщо PostgreSQL не може їх повторити, у звіті є причина</li>
+          <li>Звірка кожного рядка кожної таблиці</li>
+          <li>Швидко: 3,9 млн рядків перенесено і звірено менш ніж за пів хвилини на ноутбуці</li>
+          <li>View, тригери, процедури та функції перекладаються, де це можливо</li>
+          <li>Великі бази: перерване перенесення продовжується з місця зупинки</li>
+        </ul>
+        <div class="cmd">m2p migrate --source … --target postgresql://…</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Перевірка коду застосунку</h3><span class="tag free">Free</span><span class="tag pro">чернетки: Pro</span></div>
+        <p>Знаходить у вихідному коді запити MySQL, які зламаються в PostgreSQL. База не потрібна, код лише читається.</p>
+        <ul>
+          <li>Файл, рядок, причина і чим замінити</li>
+          <li>Запити, які не впадуть, але дадуть іншу відповідь</li>
+          <li>Чернетки запитів для PostgreSQL, зокрема ON DUPLICATE KEY, REPLACE і UPDATE з JOIN (Pro)</li>
+          <li>Файл із виправленнями простих місць (Pro)</li>
+          <li>PHP, Python, JavaScript, Java, C#, Go, Ruby та інші</li>
+        </ul>
+        <div class="cmd">m2p code-check /var/www/shop</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Перенесення з короткою зупинкою</h3><span class="tag beta">beta</span><span class="tag pro">Pro</span></div>
+        <p>MySQL і MariaDB. База копіюється, поки застосунок працює; запис зупиняєте лише для фінального перемикання.</p>
+        <ul>
+          <li>Показує, наскільки копія відстає</li>
+          <li>Не перемикається, поки в базу ще щось пишуть</li>
+          <li>Після обриву зв’язку продовжує з місця зупинки</li>
+        </ul>
+        <div class="cmd">m2p migrate --live --source … --target …</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Готовність до оновлення</h3><span class="tag free">Free</span><span class="tag pro">репетиція: Pro</span></div>
+        <p>MySQL 8.0 → 8.4 LTS і PostgreSQL 12+ → 14…19. Правила складено на порівнянні справжніх версій серверів.
+          Додатково — репетиція: копія бази завантажується в нову версію в Docker і порівнюється.</p>
+        <ul>
+          <li>Видалені налаштування, функції та системні колонки, які використовує ваш код</li>
+          <li>Застарілі плагіни паролів, паролі md5, нові зарезервовані слова</li>
+          <li>Що зупинить <code>pg_upgrade</code>: типи reg*, постфіксні оператори, aclitem</li>
+        </ul>
+        <div class="cmd">m2p upgrade-check --source postgresql://… --to 18 --rehearse</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Аудит безпеки Supabase</h3><span class="tag beta">beta</span><span class="tag free">звіт: Free</span></div>
+        <p>Показує, які дані ваш Supabase API відкриває відвідувачам без входу та кожному, хто увійшов.
+          Пропонує скрипт виправлень, але ніколи не запускає його сам.</p>
+        <ul>
+          <li>Таблиці без RLS, політики, які дозволяють усе</li>
+          <li>View і функції в обхід RLS, відкрита таблиця <code>auth.users</code></li>
+          <li>Публічні сховища файлів і відкрите завантаження</li>
+        </ul>
+        <div class="cmd">m2p supabase-audit --source postgresql://…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tested">
+  <div class="wrap">
+    <div class="eyebrow">Перевірено на</div>
+    <h2>Відомі публічні навчальні бази</h2>
+    <p class="sub">Ми прогнали m2p на класичних базах, на яких вивчають SQL, і на тестових базах,
+      повних навмисних пасток. Справжні цифри з цього прогону:</p>
+
+    <div class="stats">
+      <div class="stat"><b>21</b><span>запуск на 5 навчальних базах</span></div>
+      <div class="stat"><b>0</b><span>втрачених або змінених рядків</span></div>
+      <div class="stat"><b>3,9 млн</b><span>рядків перенесено та звірено за один запуск</span></div>
+      <div class="stat"><b>1112</b><span>автоматичних тестів</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>База</th><th>Що запускали</th><th>Таблиць</th><th>Рядків</th><th>Результат</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="db">Sakila</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
+            <td>аудит, перенесення, репетиція MySQL 8.4</td>
+            <td class="num">16</td><td class="num">47 268</td>
+            <td><span class="ok">усе збігається</span> · репетиція 16/16</td>
+          </tr>
+          <tr>
+            <td><span class="db">Employees</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
+            <td>аудит, перенесення, репетиція MySQL 8.4</td>
+            <td class="num">6</td><td class="num">3 919 015</td>
+            <td><span class="ok">усе збігається</span> · 22 с разом зі звіркою · репетиція 43 с</td>
+          </tr>
+          <tr>
+            <td><span class="db">Chinook</span><span class="src">MySQL · MariaDB · SQLite</span></td>
+            <td>аудит, перенесення, порівняння з авторською версією для PostgreSQL</td>
+            <td class="num">11</td><td class="num">15 607</td>
+            <td><span class="ok">усе збігається</span> · 8 таблиць ідентичні офіційній версії; 3 відрізняються там, де
+              сама офіційна версія відходить від джерела (наприклад, загублений пробіл у кінці), — m2p зберіг значення джерела</td>
+          </tr>
+          <tr>
+            <td><span class="db">World</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
+            <td>аудит, перенесення, перевірка оновлення</td>
+            <td class="num">3</td><td class="num">5 302</td>
+            <td><span class="ok">усе збігається</span></td>
+          </tr>
+          <tr>
+            <td><span class="db">Pagila</span><span class="src">PostgreSQL 18</span></td>
+            <td>репетиція PostgreSQL 18 → 19</td>
+            <td class="num">70</td><td class="num">172 270</td>
+            <td><span class="ok">готова до оновлення</span> · 70/70 таблиць, 0 помилок завантаження</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Тестовий стенд: MySQL 8.0, MariaDB 11, SQLite 3, PostgreSQL 13 і 17, репетиції в MySQL 8.4, PostgreSQL 18 і 19.
+      Перенесення перевірено також на MySQL 5.7 і 8.4, MariaDB 10.3 і 10.6, PostgreSQL 16 і 18.
+      Навчальні бази належать їхнім авторам і використані лише як тестові дані.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Приклади</div>
+    <h2>Що знаходить m2p</h2>
+    <p class="sub">Те, що зазвичай спливає вже після переїзду, у п’ятницю ввечері.</p>
+    <div class="finds">
+      <div class="find c"><h3>Нульові дати</h3><p><code>0000-00-00</code> у MySQL допустима, а PostgreSQL її не приймає. m2p порахує такі дати в кожній колонці ще до початку.</p></div>
+      <div class="find c"><h3>Великі й малі літери</h3><p>Унікальний email у MySQL не зважає на регістр, а в PostgreSQL “Anna@mail.com” і “anna@mail.com” стануть двома різними користувачами. m2p позначить кожен такий індекс.</p></div>
+      <div class="find c"><h3>Рядки-сироти</h3><p>Рядки, що посилаються на записи, яких уже немає. Зовнішній ключ у PostgreSQL їх не пропустить.</p></div>
+      <div class="find w"><h3>Код, який не запуститься</h3><p>View, процедури й тригери на діалекті MySQL: повний список і оригінальний код для переписування.</p></div>
+      <div class="find w"><h3>Перешкоди для оновлення</h3><p>Видалені налаштування та функції, паролі md5, <code>mysql_native_password</code>, нові зарезервовані слова.</p></div>
+      <div class="find i"><h3>Відкриті дані</h3><p>Таблиці Supabase, які будь-хто прочитає без входу, і view, які непомітно обходять захист рядків (RLS).</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="two one">
+      <div class="panel limit">
+        <h3>Поточні обмеження (v0.9.3)</h3>
+        <ul>
+          <li>Перенесення з короткою зупинкою у стадії beta: на великих базах під справжнім навантаженням його ще не перевіряли. Зовсім без зупинки не буває: на час перемикання запис завжди зупиняють.</li>
+          <li>Процедури, функції та тригери перекладаються, лише якщо m2p повністю їх розуміє; перегляньте їх один раз. Код решти зберігається разом із причиною, щоб переписати вручну.</li>
+          <li>Перевірка коду не бачить запитів, які будує ORM.</li>
+          <li>Linux (x86-64, ARM64 у beta; без Alpine) і Windows; інтерфейс англійською.</li>
+          <li>Аудит Supabase у стадії beta й перевіряє базу, а не код вашого застосунку.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="table-wrap editions" style="margin-top:24px">
+      <table>
+        <thead><tr><th>Редакція</th><th>Free</th><th>Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Аудит перед міграцією (MySQL, MariaDB, SQLite)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Готовність до оновлення (MySQL 8.4, PostgreSQL 14–19)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Звіт про безпеку Supabase</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Перенесення в PostgreSQL зі звіркою кожного рядка</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Перевірка перенесення, зробленого будь-якою програмою: що не збіглося</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Запити MySQL у коді застосунку: що зламається і де</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Чернетки цих запитів для PostgreSQL і файл виправлень для простих</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Перенесення з короткою зупинкою (beta)</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Які саме рядки відрізняються, з прикладами</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Репетиція оновлення на копії в Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Скрипт виправлень для Supabase</td><td class="no">—</td><td class="yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>m2p · <a href="engineers.html">Для інженерів</a> · <a href="changelog.html">Що нового</a></span>
+    <span>MySQL, MariaDB, PostgreSQL, SQLite і Supabase є торговельними марками їхніх власників. Це незалежна послуга, не пов’язана з ними.</span>
+  </div>
+</footer>
+
+</body>
+</html>

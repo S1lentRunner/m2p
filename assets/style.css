@@ -176,6 +176,24 @@ td .src { display: block; color: var(--muted); font-size: 13px; }
 .services .price { font: 700 16px var(--mono); white-space: nowrap; }
 .services .days { color: var(--muted); white-space: nowrap; }
 
+/* front page */
+.hero.solo .wrap { grid-template-columns: 1.5fr 1fr; gap: 64px; }
+.proof { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.proof li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.proof b { display: block; font-size: 19px; color: var(--sage-ink); }
+.proof span { color: var(--muted); font-size: 15px; }
+.offers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.offer { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; min-width: 0; }
+.offer.main { border-color: var(--sage); box-shadow: inset 0 3px 0 var(--sage); }
+.offer h3 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; }
+.offer .price { font: 700 26px var(--sans); }
+.offer .price span { font: 400 14px var(--sans); color: var(--muted); margin-left: 10px; }
+.offer p { color: var(--muted); font-size: 15.5px; margin: 10px 0 12px; }
+.offer ul { margin: 0 0 18px; padding-left: 18px; font-size: 15px; }
+.offer li { margin: 5px 0; }
+.offer a { margin-top: auto; font-weight: 600; }
+.two.one { grid-template-columns: 1fr; }
+
 /* contact */
 .contact { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 40px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
 .contact h2 { margin-top: 0; }
@@ -203,7 +221,8 @@ footer a { color: inherit; }
 
 /* --- responsive --- */
 @media (max-width: 900px) {
-  .hero .wrap, .contact, .two { grid-template-columns: 1fr; }
+  .hero .wrap, .hero.solo .wrap, .contact, .two, .offers { grid-template-columns: 1fr; }
+  .hero.solo .wrap { gap: 32px; }
   .finds { grid-template-columns: 1fr 1fr; }
   .stats { grid-template-columns: 1fr 1fr; }
   .contact .cta { justify-content: flex-start; }

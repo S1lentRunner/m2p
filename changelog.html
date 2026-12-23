@@ -27,7 +27,23 @@
     <h1 class="page-title">What is new in m2p</h1>
     <ol class="log">
       <li>
-        <div class="ver">v0.9 <span class="tag free">current</span></div>
+        <div class="ver">v0.9.3 <span class="tag free">current</span></div>
+        <ul>
+          <li>Code check: ready drafts for more queries, such as “insert or update” and updates that join tables</li>
+          <li>Migration with a short stop: a changed row could keep its old value on a busy server; fixed</li>
+        </ul>
+      </li>
+      <li>
+        <div class="ver">v0.9.2</div>
+        <ul>
+          <li>Partitioned tables stay partitioned in PostgreSQL</li>
+          <li>Stricter comparison: finds the smallest differences in long numbers and in empty values</li>
+          <li>Queries from your code can be checked against the new database</li>
+          <li>Manual work is estimated in hours</li>
+        </ul>
+      </li>
+      <li>
+        <div class="ver">v0.9</div>
         <ul>
           <li>Migration and verification are several times faster</li>
           <li>More stored procedures are converted: temporary tables, transactions, error handling</li>
@@ -122,7 +138,7 @@
 
 <footer>
   <div class="wrap">
-    <span>m2p · v0.9 beta</span>
+    <span>m2p · v0.9.3 beta</span>
     <span>MySQL, MariaDB, PostgreSQL, SQLite and Supabase are trademarks of their owners. m2p is an independent tool, not affiliated with them.</span>
   </div>
 </footer>

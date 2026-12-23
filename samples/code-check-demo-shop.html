@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application code check: MySQL → PostgreSQL</title>
+<style>
+:root { --crit:#b3261e; --crit-bg:#fdecea; --warn:#8a5300; --warn-bg:#fff4e0; --info:#1d5fa8; --info-bg:#e9f1fb;
+        --text:#1b1f24; --muted:#5f6b7a; --line:#e3e7ec; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--text); background:var(--bg); }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.meta { color: var(--muted); margin: 0 0 24px; }
+.meta b { color: var(--text); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.card .l { color: var(--muted); font-size: 13px; }
+.card.critical .n { color: var(--crit); } .card.warning .n { color: var(--warn); } .card.info .n { color: var(--info); }
+.verdict { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); border-left: 6px solid var(--info); }
+.verdict.low { border-left-color: #1b7f3b; } .verdict.medium { border-left-color: var(--warn); } .verdict.high { border-left-color: var(--crit); }
+.verdict b { font-size: 17px; }
+ul.coverage { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ul.coverage li { margin: 4px 0; }
+.promo { margin: 24px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--info-bg); border: 1px solid var(--line); }
+.group { background:#fff; border:1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.group > header { padding: 12px 16px; display:flex; align-items:center; gap:10px; }
+.group.critical > header { background: var(--crit-bg); } .group.warning > header { background: var(--warn-bg); } .group.info > header { background: var(--info-bg); }
+.group h3 { margin:0; font-size: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background:#fff; border:1px solid var(--line); color: var(--muted); }
+.explain { padding: 10px 16px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.explain div { font-size: 14px; } .explain .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+ul.objs { list-style: none; margin: 8px 0 0; padding: 0 16px 12px; }
+ul.objs li { padding: 8px 0; border-top: 1px solid var(--line); }
+code, .obj { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; }
+.obj { font-weight: 600; overflow-wrap: anywhere; } .obj span { overflow-wrap: normal; } .meta { overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; border-radius: 10px; }
+.cnt { color: var(--crit); font-weight: 600; margin-left: 6px; }
+.note { color: var(--muted); margin-left: 6px; }
+.samples { margin-top: 4px; display:flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.samples span.k { color: var(--muted); font-size: 12px; }
+.samples code { background: var(--bg); border:1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+details summary { cursor: pointer; color: var(--info); font-size: 13px; margin-top: 4px; }
+pre { background: var(--bg); border:1px solid var(--line); border-radius: 6px; padding: 10px; overflow:auto; font-size: 12px; white-space: pre-wrap; }
+table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+.ready { margin: 16px 0 0; padding: 14px 18px; border-radius: 10px; background:#fff; border:1px solid var(--line); }
+.ready b.big { font-size: 17px; } .ready p { margin: 8px 0 0; } .ready ul { margin: 8px 0 0; padding-left: 20px; } .ready li { margin: 3px 0; }
+.bars { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; font-size: 14px; }
+.bar .t { border-left: 1px solid var(--line); } .bar .v { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 14px; min-width: 2px; background: #2a78d6; border-radius: 0 4px 4px 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (max-width: 700px) { .explain { grid-template-columns: 1fr; } .bar { grid-template-columns: 105px 1fr 92px; gap: 8px; font-size: 13px; } }
+@media print { body { background:#fff; } details { display:none; }
+  .group, .card, .verdict, .promo, .ready, .bars, tr { break-inside: avoid; } h2, .group > header { break-after: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Application code check: MySQL → PostgreSQL</h1>
+  <p class="meta"><b>shop</b> · <b>2026-12-23 15:03 UTC</b></p>
+  <div class="cards"><div class="card "><div class="n">4</div><div class="l">Files</div></div><div class="card "><div class="n">12</div><div class="l">Queries found</div></div><div class="card critical"><div class="n">9</div><div class="l">Queries that break</div></div><div class="card critical"><div class="n">20</div><div class="l">Places to fix</div></div><div class="card warning"><div class="n">2</div><div class="l">Silently different</div></div></div>
+  <div class="verdict high"><b>✗ The code has to be changed before switching to PostgreSQL</b></div>
+  
+  <div class="ready"><b class="big">About 0.5–3 h of manual work</b><ul><li>Database connection and error handling: 0.5–2 h</li><li>Queries with a ready draft (9): 0.5–1 h</li></ul><p><span class="note" style="margin:0">A preliminary estimate for a specialist who knows MySQL and PostgreSQL, not a promised deadline. Copying time is not included. Work in the application code is counted separately: m2p code-check.</span></p></div>
+  <h2>Breaks in PostgreSQL</h2>
+<section class="group critical">
+  <header><h3>MySQL date functions</h3><span class="badge">3</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL does not have these functions, so the query fails.</div>
+    <div><div class="k">What we do</div>DATE_FORMAT → TO_CHAR (other format letters), CURDATE() → CURRENT_DATE, DATE_ADD(d, INTERVAL 1 DAY) → d + INTERVAL &#x27;1 day&#x27;, DATEDIFF(a, b) → a::date - b::date, UNIX_TIMESTAMP(d) → EXTRACT(EPOCH FROM d), FROM_UNIXTIME(n) → TO_TIMESTAMP(n).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/OrderRepository.php:11</span><div class="samples"><span class="k">examples:</span><code>…WHERE o.created_at &gt; DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY o.created_at DESC LIMIT $from, $count</code></div></li><li><span class="obj">src/OrderRepository.php:17</span><div class="samples"><span class="k">examples:</span><code>SELECT DATE_FORMAT(created_at, &#x27;%Y-%m&#x27;) AS month, SUM(total) AS total FROM `order` WHERE status = &#x27;paid&#x27; GROU…</code></div></li><li><span class="obj">src/ProductSearch.php:19</span><div class="samples"><span class="k">examples:</span><code>…search_log WHERE created_at &lt; CURDATE() ORDER BY id LIMIT 1000</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Backticks</h3><span class="badge">2</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL does not understand `name` and returns a syntax error.</div>
+    <div><div class="k">What we do</div>Remove them. For reserved words (order, user) use double quotes: &quot;order&quot;. m2p migrates all names in lower case.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/OrderRepository.php:9</span><div class="samples"><span class="k">examples:</span><code>SELECT o.`id`, o.total, IFNULL(o.discount, 0) AS discount, u.`name` FROM `order` o JOIN `user` u ON u.id = o.…</code></div><details><summary>draft for PostgreSQL</summary><pre>SELECT o.id, o.total, COALESCE(o.discount, 0) AS discount, u.name FROM &quot;order&quot; AS o JOIN &quot;user&quot; AS u ON u.id = o.user_id WHERE o.created_at &gt; (NOW() - INTERVAL &#x27;30 DAY&#x27;) ORDER BY o.created_at DESC NULLS LAST LIMIT $count OFFSET $from</pre></details></li><li><span class="obj">src/OrderRepository.php:18</span><div class="samples"><span class="k">examples:</span><code>…al) AS total FROM `order` WHERE status = &#x27;paid&#x27; GROUP BY month</code></div><details><summary>draft for PostgreSQL</summary><pre>SELECT TO_CHAR(CAST(created_at AS TIMESTAMP), &#x27;YYYY-MM&#x27;) AS month, SUM(total) AS total FROM &quot;order&quot; WHERE status = &#x27;paid&#x27; GROUP BY month</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>YEAR(), MONTH(), DAY()</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL has no such functions.</div>
+    <div><div class="k">What we do</div>EXTRACT(YEAR FROM d). DAYOFWEEK starts at 1 (Sunday), EXTRACT(DOW ...) at 0.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">public/report.js:6</span><div class="samples"><span class="k">examples:</span><code>…s o ON o.user_id = u.id WHERE YEAR(o.created_at) = 2026 GROUP BY u.id, u.email</code></div><details><summary>draft for PostgreSQL</summary><pre>SELECT u.id, u.email AS useremail, COUNT(*) AS orders FROM &quot;user&quot; AS u JOIN orders AS o ON o.user_id = u.id WHERE EXTRACT(YEAR FROM CAST(o.created_at AS DATE)) = 2026 GROUP BY u.id, u.email</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>INSERT IGNORE</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL has no such statement.</div>
+    <div><div class="k">What we do</div>INSERT ... ON CONFLICT DO NOTHING. It skips duplicates only, while IGNORE also hid other errors such as text that is too long.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">public/report.js:13</span><div class="samples"><span class="k">examples:</span><code>INSERT IGNORE INTO subscribers (email) VALUES (?)</code></div><details><summary>draft for PostgreSQL</summary><pre>INSERT INTO subscribers (email) VALUES (?) ON CONFLICT DO NOTHING</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>MySQL connection</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>The driver and the address are for MySQL and cannot connect to PostgreSQL.</div>
+    <div><div class="k">What we do</div>Install a PostgreSQL driver: PDO pgsql, psycopg, pg, Npgsql, jdbc:postgresql. The easiest replacement for mysqli_* is PDO.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">public/report.js:1</span><div class="samples"><span class="k">examples:</span><code>require(&#x27;mysql2/promise&#x27;)</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>MySQL error codes</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL returns other codes, so this error handling will not run.</div>
+    <div><div class="k">What we do</div>1062 (duplicate key) → SQLSTATE 23505, 1451 and 1452 (foreign key) → 23503, 1213 (deadlock) → 40P01.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">public/report.js:16</span><div class="samples"><span class="k">examples:</span><code>ER_DUP_ENTRY</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>New row id taken from the driver</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL drivers usually do not report the id of an inserted row by themselves.</div>
+    <div><div class="k">What we do</div>Use INSERT ... RETURNING id and read the query result. In PDO lastInsertId() works, but RETURNING is more reliable.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">public/report.js:14</span><div class="samples"><span class="k">examples:</span><code>insertId</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>LIMIT with a comma</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL does not understand LIMIT 20, 10.</div>
+    <div><div class="k">What we do</div>Write LIMIT 10 OFFSET 20. Note that the numbers swap places.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/OrderRepository.php:12</span><div class="samples"><span class="k">examples:</span><code>…ORDER BY o.created_at DESC LIMIT $from, $count</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>IFNULL, ISNULL()</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL has no such functions.</div>
+    <div><div class="k">What we do</div>IFNULL(a, b) → COALESCE(a, b); ISNULL(a) → a IS NULL.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/OrderRepository.php:9</span><div class="samples"><span class="k">examples:</span><code>SELECT o.`id`, o.total, IFNULL(o.discount, 0) AS discount, u.`name` FROM `order` o JOIN `user` u ON u.id = o.…</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>INTERVAL without quotes</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL does not understand INTERVAL 7 DAY.</div>
+    <div><div class="k">What we do</div>INTERVAL &#x27;7 day&#x27;; with a parameter: ? * INTERVAL &#x27;1 day&#x27;.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/OrderRepository.php:11</span><div class="samples"><span class="k">examples:</span><code>….created_at &gt; DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY o.created_at DESC LIMIT $from, $count</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>ON DUPLICATE KEY UPDATE</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL has no such statement.</div>
+    <div><div class="k">What we do</div>INSERT ... ON CONFLICT (key columns) DO UPDATE SET col = EXCLUDED.col. The key has to be named. The affected-row count differs too: for an update MySQL reports 2 and PostgreSQL reports 1. PostgreSQL rejects two rows with the same key in one statement.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/OrderRepository.php:24</span><span class="note">· the key comes from the table definition in database/schema.sql:2: compare it with the real database</span><div class="samples"><span class="k">examples:</span><code>…VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)</code></div><details><summary>draft for PostgreSQL</summary><pre>INSERT INTO cart (user_id, product_id, qty) VALUES (?, ?, ?) ON CONFLICT(user_id, product_id) DO UPDATE SET qty = cart.qty + excluded.qty</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>The IF() function</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL has no such function.</div>
+    <div><div class="k">What we do</div>IF(a, b, c) → CASE WHEN a THEN b ELSE c END.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/ProductSearch.php:6</span><div class="samples"><span class="k">examples:</span><code>SELECT id, title, IF(stock &gt; 0, &quot;in stock&quot;, &quot;sold out&quot;) AS state FROM products WHERE title LIKE ? AND status …</code></div><details><summary>draft for PostgreSQL</summary><pre>SELECT id, title, CASE WHEN stock &gt; 0 THEN &#x27;in stock&#x27; ELSE &#x27;sold out&#x27; END AS state FROM products WHERE title ILIKE ? AND status = &#x27;active&#x27; ORDER BY RANDOM() NULLS FIRST LIMIT 12</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Other MySQL functions</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL does not have these functions, or they work differently.</div>
+    <div><div class="k">What we do</div>RAND() → RANDOM(), LOCATE(a, b) → POSITION(a IN b), FIND_IN_SET(a, list) → a = ANY(string_to_array(list, &#x27;,&#x27;)), SUBSTRING_INDEX → SPLIT_PART, UUID() → gen_random_uuid(), JSON_EXTRACT(j, &#x27;$.a&#x27;) → j -&gt; &#x27;a&#x27;, TRUNCATE(n, 2) → TRUNC(n, 2).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/ProductSearch.php:7</span><div class="samples"><span class="k">examples:</span><code>…ND status = &quot;active&quot; ORDER BY RAND() LIMIT 12</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>Text in double quotes</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>In PostgreSQL &quot;Anna&quot; is a column name, not text. The query fails or compares the wrong thing.</div>
+    <div><div class="k">What we do</div>Use single quotes: &#x27;Anna&#x27;. Better still, pass the value as a parameter.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/ProductSearch.php:6</span><div class="samples"><span class="k">examples:</span><code>…LECT id, title, IF(stock &gt; 0, &quot;in stock&quot;, &quot;sold out&quot;) AS state FROM products WHERE title LIKE ? AND status = …</code></div></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>GROUP_CONCAT</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL has no such function.</div>
+    <div><div class="k">What we do</div>STRING_AGG(column::text, &#x27;,&#x27; ORDER BY ...).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/ProductSearch.php:14</span><div class="samples"><span class="k">examples:</span><code>SELECT product_id, GROUP_CONCAT(tag SEPARATOR &#x27;, &#x27;) AS tags FROM product_tags GROUP BY product_id</code></div><details><summary>draft for PostgreSQL</summary><pre>SELECT product_id, STRING_AGG(tag, &#x27;, &#x27;) AS tags FROM product_tags GROUP BY product_id</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>UPDATE or DELETE with LIMIT, ORDER BY</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL cannot limit the number of changed rows.</div>
+    <div><div class="k">What we do</div>WHERE id IN (SELECT id FROM t WHERE ... ORDER BY ... LIMIT 10).</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/ProductSearch.php:19</span><span class="note">· the key comes from the table definition in database/schema.sql:9: compare it with the real database</span><div class="samples"><span class="k">examples:</span><code>DELETE FROM search_log WHERE created_at &lt; CURDATE() ORDER BY id LIMIT 1000</code></div><details><summary>draft for PostgreSQL</summary><pre>DELETE FROM search_log WHERE id = ANY(ARRAY(SELECT id FROM search_log WHERE created_at &lt; CURRENT_DATE ORDER BY id NULLS FIRST LIMIT 1000 FOR UPDATE))</pre></details></li></ul>
+</section>
+<section class="group critical">
+  <header><h3>UPDATE or DELETE with JOIN</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL uses another syntax.</div>
+    <div><div class="k">What we do</div>UPDATE a SET x = b.x FROM b WHERE b.id = a.b_id; DELETE FROM a USING b WHERE b.id = a.b_id.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/ProductSearch.php:20</span><div class="samples"><span class="k">examples:</span><code>UPDATE products p JOIN stock s ON s.product_id = p.id SET p.stock = s.qty</code></div><details><summary>draft for PostgreSQL</summary><pre>UPDATE products AS p SET stock = s.qty FROM stock AS s WHERE s.product_id = p.id</pre></details></li></ul>
+</section><h2>Does not break, but answers differently</h2>
+<section class="group warning">
+  <header><h3>Capital letters in column names</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>PostgreSQL returns userId as userid, so the application will not find the field under its old name.</div>
+    <div><div class="k">What we do</div>Name it in double quotes: userid AS &quot;userId&quot;. Or read the lower-case name in the application.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">public/report.js:5</span><div class="samples"><span class="k">examples:</span><code>SELECT u.id, u.email AS userEmail, COUNT(*) AS orders FROM user u JOIN orders o ON o.user_id = u.id WHERE YEA…</code></div></li></ul>
+</section>
+<section class="group warning">
+  <header><h3>LIKE is case-sensitive</h3><span class="badge">1</span></header>
+  <div class="explain">
+    <div><div class="k">Why it matters</div>There is no error, but the search finds less: in MySQL LIKE &#x27;anna%&#x27; also finds Anna, in PostgreSQL it does not.</div>
+    <div><div class="k">What we do</div>Use ILIKE where letter case does not matter. The same applies to comparing text with =.</div>
+  </div>
+  <ul class="objs"><li><span class="obj">src/ProductSearch.php:7</span><div class="samples"><span class="k">examples:</span><code>…FROM products WHERE title LIKE ? AND status = &quot;active&quot; ORDER BY RAND() LIMIT 12</code></div></li></ul>
+</section>
+  
+  <footer>Strings in the code that look like SQL were checked. Queries built by an ORM, and those the application assembles piece by piece from variables, are not visible. The drafts were made without knowing your database: test each one on the migrated copy. The code was only read; it was not changed or sent anywhere.<br>m2p 0.9.3</footer>
+</main>
+</body>
+</html>

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>m2p — know what breaks before you migrate to PostgreSQL</title>
-<meta name="description" content="m2p audits MySQL, MariaDB and SQLite databases before a move to PostgreSQL, migrates them with row-by-row verification and checks MySQL 8.4 and PostgreSQL major upgrades. Readable reports, read-only checks.">
-<meta property="og:title" content="m2p — checks and moves databases, and proves nothing was lost">
-<meta property="og:description" content="Pre-migration audit, verified migration and upgrade checks for MySQL, MariaDB, SQLite and PostgreSQL.">
-<meta property="og:image" content="https://s1lentrunner.github.io/m2p/assets/img/audit.png">
+<title>m2p — move from MySQL to PostgreSQL with proof that nothing was lost</title>
+<meta name="description" content="MySQL, MariaDB and SQLite to PostgreSQL: a move with every row compared, a check of your application code before the switch, and an independent check of a move that is already done.">
+<meta property="og:title" content="m2p — move from MySQL to PostgreSQL with proof that nothing was lost">
+<meta property="og:description" content="MySQL, MariaDB and SQLite to PostgreSQL: a move with every row compared, a check of your application code before the switch, and an independent check of a move that is already done.">
+<meta property="og:image" content="https://s1lentrunner.github.io/m2p/assets/img/migration.png">
 <link rel="alternate" hreflang="en" href="https://s1lentrunner.github.io/m2p/">
 <link rel="alternate" hreflang="uk" href="https://s1lentrunner.github.io/m2p/uk/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23232831'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%239cbfae' text-anchor='middle'%3Em2p%3C/text%3E%3C/svg%3E">
@@ -18,13 +18,12 @@
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#">m<span>2</span>p</a>
-    <nav class="links" aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#tools">Tools</a>
-      <a href="#tested">Tests</a>
-      <a href="#reports">Reports</a>
+    <nav class="links" aria-label="Menu">
       <a href="#services">Services</a>
+      <a href="#how">How it works</a>
+      <a href="#reports">Reports</a>
       <a href="#safety">Safety</a>
+      <a href="engineers.html">For engineers</a>
       <a href="#contact">Contact</a>
     </nav>
     <div class="lang" role="group" aria-label="Language"><span aria-current="true" title="English">EN</span><a href="uk/index.html" lang="uk" hreflang="uk" title="Українська">UA</a></div>
@@ -33,275 +32,119 @@
 
 <main>
 
-<section class="hero" style="border-top:0">
+<section class="hero solo" style="border-top:0">
   <div class="wrap">
     <div>
-      <span class="badge">v0.9 beta · Linux &amp; Windows</span>
-      <div class="release">
-        <a href="changelog.html">Changelog</a>
-        <span>Last updated: December 22, 2026</span>
-      </div>
-      <h1>Checks and moves databases — and <em>proves</em> nothing was lost.</h1>
-      <p class="lead">m2p audits MySQL, MariaDB and SQLite databases, moves them to PostgreSQL with
-        row-by-row verification, and checks MySQL 8.4 and PostgreSQL major upgrades.
-        Every run ends with a report a human can read.</p>
+      <span class="badge">MySQL · MariaDB · SQLite → PostgreSQL</span>
+      <h1>Move to PostgreSQL and <em>know</em> that nothing was lost.</h1>
+      <p class="lead">I move your database, compare every row with the original and give you the report. Before we start, you know what will break and how many hours it will take to fix.</p>
       <div class="cta">
-        <a class="btn primary" href="samples/audit-mysql-sakila.html" target="_blank" rel="noopener">See a sample report</a>
-        <a class="btn" href="#contact">Get your database checked</a>
+        <a class="btn primary" href="#contact">Ask for an estimate</a>
+        <a class="btn" href="samples/migration-mysql-employees-3.9M-rows.html" target="_blank" rel="noopener">See a real report</a>
       </div>
     </div>
-    <div class="terminal" role="img" aria-label="Console output of a migration of 3.9 million rows with verification"><div class="dots"><i></i><i></i><i></i></div>
-<span class="p">&gt;</span> m2p audit --source mysql://app:***@db/employees
-Audit of employees (MySQL 8.0): 6 tables, 3 919 015 rows
-Migration complexity: <span class="ok">LOW</span>
-  <span class="w">[! ]</span> View: current_dept_emp, dept_emp_latest_date
-  <span class="dim">[i ]</span> ENUM: employees.gender
-
-<span class="p">&gt;</span> m2p migrate --source … --target postgresql://…
-Migrated employees → PostgreSQL:
-  6 tables, 3 919 015 rows, 22 s
-<span class="ok">VERIFICATION: all match</span>
-  <span class="dim">[i ]</span> ENUM → text with a CHECK: employees.gender
-<span class="dim">Report saved: reports/migration-employees.html</span>
-    </div>
-  </div>
-</section>
-
-<section id="how">
-  <div class="wrap">
-    <div class="eyebrow">How it works</div>
-    <h2>Audit. Migrate. Prove it.</h2>
-    <p class="sub">Most migration tools copy data and hope for the best. m2p tells you what will break first,
-      and afterwards shows that every row arrived unchanged.</p>
-    <div class="flow">
-      <div>
-        <div class="n">01 · read-only</div>
-        <h3>Audit</h3>
-        <p>Reads the schema and scans the data. Finds zero dates, broken encodings, values PostgreSQL will reject,
-          names that clash, code that must be rewritten — with an honest list of what was <em>not</em> checked.</p>
-      </div>
-      <div>
-        <div class="n">02 · into an empty target</div>
-        <h3>Migrate</h3>
-        <p>Creates tables, keys and indexes in PostgreSQL, copies the data and records every change it had to make,
-          e.g. <code>ENUM → text + CHECK</code>. Refuses to touch a target that already has tables.</p>
-      </div>
-      <div>
-        <div class="n">03 · every table</div>
-        <h3>Verify</h3>
-        <p>Compares the source and the target table by table and row by row. The report says
-          <code>all match</code> — or exactly where they differ.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="tools">
-  <div class="wrap">
-    <div class="eyebrow">Tools</div>
-    <h2>One program for the whole move</h2>
-    <p class="sub">A single file for Linux or Windows. Nothing else to install.</p>
-    <div class="tools">
-      <div class="tool">
-        <div class="head"><h3>Pre-migration audit</h3><span class="tag free">Free</span></div>
-        <p>MySQL, MariaDB or SQLite → PostgreSQL. A complexity rating, every problem grouped by severity,
-          with <em>why it matters</em> and <em>what to do</em>.</p>
-        <ul>
-          <li>Data problems: zero dates, NUL bytes, invalid UTF-8, out-of-range numbers, orphan rows</li>
-          <li>Schema: ENUM/SET, unsigned types, collations, reserved words</li>
-          <li>Code to rewrite: views, procedures, triggers, events</li>
-        </ul>
-        <div class="cmd">m2p audit --source mysql://user@host/db</div>
-      </div>
-      <div class="tool">
-        <div class="head"><h3>Migration with verification</h3><span class="tag pro">Pro</span></div>
-        <p>Copies the database into PostgreSQL and verifies it. Produces a migration report and a file with the
-          original code of everything that needs manual work.</p>
-        <ul>
-          <li>Types translated with a log of every change</li>
-          <li>Keys, indexes, foreign keys, identity sequences</li>
-          <li>Row-by-row verification of every table</li>
-          <li>Fast: 3.9 million rows moved and verified in under half a minute on a laptop</li>
-          <li>Views, triggers, procedures and functions converted where possible</li>
-          <li>Large databases: an interrupted migration continues where it stopped</li>
-        </ul>
-        <div class="cmd">m2p migrate --source … --target postgresql://…</div>
-      </div>
-      <div class="tool">
-        <div class="head"><h3>Application code check</h3><span class="tag free">Free</span><span class="tag pro">drafts: Pro</span></div>
-        <p>Finds the MySQL queries in your source code that will break in PostgreSQL. No database needed; the code is only read.</p>
-        <ul>
-          <li>The file, the line, the reason and what to write instead</li>
-          <li>Queries that do not fail but answer differently</li>
-          <li>A patch file with fixes for the simple cases (Pro)</li>
-          <li>PHP, Python, JavaScript, Java, C#, Go, Ruby and more</li>
-        </ul>
-        <div class="cmd">m2p code-check /var/www/shop</div>
-      </div>
-      <div class="tool">
-        <div class="head"><h3>Migration with a short stop</h3><span class="tag beta">beta</span><span class="tag pro">Pro</span></div>
-        <p>MySQL and MariaDB. The database is copied while your application keeps working; you stop writes only for the final switch-over.</p>
-        <ul>
-          <li>Shows how far the copy is behind</li>
-          <li>Refuses to switch while something is still being written</li>
-          <li>After a lost connection it continues where it stopped</li>
-        </ul>
-        <div class="cmd">m2p migrate --live --source … --target …</div>
-      </div>
-      <div class="tool">
-        <div class="head"><h3>Upgrade readiness</h3><span class="tag free">Free</span><span class="tag pro">rehearsal: Pro</span></div>
-        <p>MySQL 8.0 → 8.4 LTS and PostgreSQL 12+ → 14…19. Rules built from comparing real server versions,
-          plus an optional rehearsal: a copy is loaded into the new version in Docker and compared.</p>
-        <ul>
-          <li>Removed settings, functions and system columns your code uses</li>
-          <li>Old password plugins, md5 passwords, new reserved words</li>
-          <li><code>pg_upgrade</code> blockers: reg* types, postfix operators, aclitem</li>
-        </ul>
-        <div class="cmd">m2p upgrade-check --source postgresql://… --to 18 --rehearse</div>
-      </div>
-      <div class="tool">
-        <div class="head"><h3>Supabase security audit</h3><span class="tag beta">beta</span><span class="tag free">report: Free</span></div>
-        <p>Shows what your Supabase API exposes to visitors who are not signed in, and to every signed-in user.
-          A fix script is suggested — never run by the tool.</p>
-        <ul>
-          <li>Tables without RLS, policies that allow everything</li>
-          <li>Views and functions that bypass RLS, exposed <code>auth.users</code></li>
-          <li>Public storage buckets and open upload policies</li>
-        </ul>
-        <div class="cmd">m2p supabase-audit --source postgresql://…</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="tested">
-  <div class="wrap">
-    <div class="eyebrow">Tested on</div>
-    <h2>Well-known public sample databases</h2>
-    <p class="sub">We ran m2p against the classic sample databases used to teach SQL,
-      plus test databases full of deliberate traps. Real numbers from that run:</p>
-
-    <div class="stats">
-      <div class="stat"><b>21</b><span>runs on 5 sample databases</span></div>
-      <div class="stat"><b>0</b><span>rows lost or changed</span></div>
-      <div class="stat"><b>3.9 M</b><span>rows migrated and verified in one run</span></div>
-      <div class="stat"><b>811</b><span>automated tests</span></div>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Database</th><th>What was run</th><th>Tables</th><th>Rows</th><th>Result</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><span class="db">Sakila</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
-            <td>audit, migration, MySQL 8.4 rehearsal</td>
-            <td class="num">16</td><td class="num">47 268</td>
-            <td><span class="ok">all match</span> · rehearsal 16/16</td>
-          </tr>
-          <tr>
-            <td><span class="db">Employees</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
-            <td>audit, migration, MySQL 8.4 rehearsal</td>
-            <td class="num">6</td><td class="num">3 919 015</td>
-            <td><span class="ok">all match</span> · 22 s with verification · rehearsal 43 s</td>
-          </tr>
-          <tr>
-            <td><span class="db">Chinook</span><span class="src">MySQL · MariaDB · SQLite</span></td>
-            <td>audit, migration, compared with the author's own PostgreSQL edition</td>
-            <td class="num">11</td><td class="num">15 607</td>
-            <td><span class="ok">all match</span> · 8 tables identical to the official edition; 3 differ where the
-              official edition itself departs from the source (e.g. a dropped trailing space) — m2p kept the source values</td>
-          </tr>
-          <tr>
-            <td><span class="db">World</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
-            <td>audit, migration, upgrade check</td>
-            <td class="num">3</td><td class="num">5 302</td>
-            <td><span class="ok">all match</span></td>
-          </tr>
-          <tr>
-            <td><span class="db">Pagila</span><span class="src">PostgreSQL 18</span></td>
-            <td>PostgreSQL 18 → 19 rehearsal</td>
-            <td class="num">70</td><td class="num">172 270</td>
-            <td><span class="ok">ready to upgrade</span> · 70/70 tables, 0 load errors</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Test stand: MySQL 8.0, MariaDB 11, SQLite 3, PostgreSQL 13 and 17, rehearsals into MySQL 8.4, PostgreSQL 18 and 19.
-      Sample databases belong to their authors; they are used here only as test data.</p>
-  </div>
-</section>
-
-<section id="reports">
-  <div class="wrap">
-    <div class="eyebrow">Reports</div>
-    <h2>Reports you can hand to your team</h2>
-    <p class="sub">These are real, unedited reports produced by m2p on sample and test databases — no client data.
-      Click to open the full report.</p>
-    <div class="gallery">
-      <a class="shot" href="samples/audit-mysql-sakila.html" target="_blank" rel="noopener">
-        <div class="img"><img src="assets/img/audit.png" alt="Pre-migration audit report of the Sakila database" loading="lazy"></div>
-        <div class="cap"><b>Pre-migration audit</b><span>Sakila on MySQL 8.0: complexity, findings, what to do</span></div>
-      </a>
-      <a class="shot" href="samples/migration-mysql-sakila.html" target="_blank" rel="noopener">
-        <div class="img"><img src="assets/img/migration.png" alt="Migration report with verification of every table" loading="lazy"></div>
-        <div class="cap"><b>Migration with verification</b><span>Every table compared; every change logged</span></div>
-      </a>
-      <a class="shot" href="samples/upgrade-postgresql-13-to-18.html" target="_blank" rel="noopener">
-        <div class="img"><img src="assets/img/upgrade-pg.png" alt="PostgreSQL 13 to 18 upgrade readiness report" loading="lazy"></div>
-        <div class="cap"><b>PostgreSQL 13 → 18 upgrade check</b><span>Test database full of upgrade traps, with a rehearsal</span></div>
-      </a>
-      <a class="shot" href="samples/supabase-security-audit.html" target="_blank" rel="noopener">
-        <div class="img"><img src="assets/img/supabase.png" alt="Supabase security audit report showing what the API exposes" loading="lazy"></div>
-        <div class="cap"><b>Supabase security audit</b><span>A deliberately vulnerable demo project</span></div>
-      </a>
-      <a class="shot" href="samples/verify-mysql-sakila.html" target="_blank" rel="noopener">
-        <div class="img"><img src="assets/img/verify.png" alt="Report of a check that compares a finished migration with the source" loading="lazy"></div>
-        <div class="cap"><b>Check of a finished migration</b><span>A demo copy damaged on purpose: lost rows, cut text, shifted time</span></div>
-      </a>
-      <a class="shot" href="samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">
-        <div class="img"><img src="assets/img/upgrade-mysql.png" alt="MySQL 8.0 to 8.4 upgrade readiness report" loading="lazy"></div>
-        <div class="cap"><b>MySQL 8.0 → 8.4 upgrade check</b><span>Sakila, with a rehearsal on a real 8.4 server</span></div>
-      </a>
-    </div>
-    <div class="more-reports">
-      <a class="chip" href="samples/migration-mysql-employees-3.9M-rows.html" target="_blank" rel="noopener">migration · employees · 3.9M rows</a>
-    </div>
+    <ul class="proof">
+      <li><b>every row</b><span>is compared with the original, not a sample</span></li>
+      <li><b>hours, not guesses</b><span>you see the amount of work before you pay for it</span></li>
+      <li><b>your old database</b><span>is only read and stays as it was</span></li>
+    </ul>
   </div>
 </section>
 
 <section id="services">
   <div class="wrap">
     <div class="eyebrow">Services</div>
-    <h2>What I can do for you</h2>
-    <p class="sub">Every service ends with a report like the ones above. Access is read-only wherever nothing has to be written.</p>
-    <div class="table-wrap services">
-      <table>
-        <thead><tr><th>Service</th><th>What you get</th><th>Time</th><th>Price</th></tr></thead>
-        <tbody>
-          <tr><td><span class="db">Migration to PostgreSQL</span><span class="src">MySQL, MariaDB, SQLite</span></td><td>A working PostgreSQL database, an audit report and a row-by-row verification report</td><td class="days">from 3 days</td><td class="price">from $95</td></tr>
-          <tr><td><span class="db">Check of a finished migration</span><span class="src">done with any tool or by any developer</span></td><td>Every row compared with the source: what is missing, what changed, what to fix</td><td class="days">from 2 days</td><td class="price">from $59</td></tr>
-          <tr><td><span class="db">Pre-migration audit</span><span class="src">MySQL, MariaDB, SQLite</span></td><td>What will break and how hard the move is. The price is deducted if you order the migration</td><td class="days">2 days</td><td class="price">$49</td></tr>
-          <tr><td><span class="db">Upgrade check</span><span class="src">MySQL 8.4, PostgreSQL 14–19</span></td><td>What stops the upgrade and how to fix it; from $129 with a test upgrade of a copy</td><td class="days">from 2 days</td><td class="price">from $49</td></tr>
-          <tr><td><span class="db">Supabase security check</span><span class="src">database level</span></td><td>What strangers and signed-in users can read; a fix script is available as an extra</td><td class="days">2 days</td><td class="price">from $49</td></tr>
-        </tbody>
-      </table>
+    <h2>Three things I do</h2>
+    <p class="sub">Fixed price, agreed before the work starts. Everything is discussed in writing.</p>
+    <div class="offers">
+      <div class="offer main">
+        <h3>Move to PostgreSQL</h3>
+        <div class="price">from $95<span>from 4 days</span></div>
+        <p>Your tables, data, keys and indexes, working in PostgreSQL.</p>
+        <ul>
+          <li>Trial move first, so there are no surprises on the day</li>
+          <li>Every row compared with the original</li>
+          <li>Views, triggers and procedures: in the larger packages, from $215</li>
+          <li>The final switch planned with you</li>
+        </ul>
+        <a href="samples/migration-mysql-sakila.html" target="_blank" rel="noopener">Sample report</a>
+      </div>
+      <div class="offer">
+        <h3>Check of your application code</h3>
+        <div class="price">$49<span>from 3 days</span></div>
+        <p>After the move your site still sends MySQL queries. I find the ones PostgreSQL will reject.</p>
+        <ul>
+          <li>The exact file and line</li>
+          <li>What to write instead</li>
+          <li>An estimate in hours</li>
+          <li>No access to your database is needed</li>
+        </ul>
+        <a href="samples/code-check-demo-shop.html" target="_blank" rel="noopener">Sample report</a>
+      </div>
+      <div class="offer">
+        <h3>Check of a move already done</h3>
+        <div class="price">from $59<span>from 3 days</span></div>
+        <p>Someone has already moved your database? I compare it with the old one and show what is missing.</p>
+        <ul>
+          <li>Lost and extra rows</li>
+          <li>Values that changed: cut text, shifted time</li>
+          <li>Missing keys, indexes and views</li>
+          <li>What to fix before customers notice</li>
+        </ul>
+        <a href="samples/verify-mysql-sakila.html" target="_blank" rel="noopener">Sample report</a>
+      </div>
     </div>
-    <p class="note">Tested on databases up to 20 GB. The final price depends on the size and is agreed before the work starts.</p>
+    <p class="note">Also: <a href="samples/audit-mysql-sakila.html" target="_blank" rel="noopener">audit before a move</a>, $49, deducted if you order the move · <a href="samples/upgrade-mysql-8.0-to-8.4.html" target="_blank" rel="noopener">MySQL 8.4</a> and <a href="samples/upgrade-postgresql-13-to-18.html" target="_blank" rel="noopener">PostgreSQL</a> upgrade check, from $49 · <a href="samples/supabase-security-audit.html" target="_blank" rel="noopener">Supabase security check</a>, from $49. The final price depends on the size of the database, up to 20 GB.</p>
   </div>
 </section>
 
-<section>
+<section id="how">
   <div class="wrap">
-    <div class="eyebrow">Examples</div>
-    <h2>What m2p catches</h2>
-    <p class="sub">Things that usually surface only after the switch — on a Friday night.</p>
-    <div class="finds">
-      <div class="find c"><h3>Zero dates</h3><p><code>0000-00-00</code> is valid in MySQL and rejected by PostgreSQL. m2p counts them per column before you start.</p></div>
-      <div class="find c"><h3>Case-sensitivity traps</h3><p>A unique email in MySQL ignores letter case; in PostgreSQL “Anna@mail.com” and “anna@mail.com” become two different users. m2p flags every such index.</p></div>
-      <div class="find c"><h3>Orphan rows</h3><p>Rows that point to parents that no longer exist — a foreign key in PostgreSQL will refuse them.</p></div>
-      <div class="find w"><h3>Code that will not run</h3><p>Views, procedures and triggers in MySQL dialect — listed, with their original code exported for rewriting.</p></div>
-      <div class="find w"><h3>Upgrade blockers</h3><p>Removed settings and functions, md5 passwords, <code>mysql_native_password</code>, new reserved words.</p></div>
-      <div class="find i"><h3>Open data</h3><p>Supabase tables anyone can read without signing in, and views that quietly bypass row-level security.</p></div>
+    <div class="eyebrow">How it works</div>
+    <h2>No jump into the unknown</h2>
+    <p class="sub">You decide after every step.</p>
+    <div class="flow">
+      <div>
+        <div class="n">1 · nothing changes</div>
+        <h3>Estimate</h3>
+        <p>I read a copy or your database with a read-only account. You get a report: what will break, what I will fix, how many hours it takes.</p>
+      </div>
+      <div>
+        <div class="n">2 · your site keeps working</div>
+        <h3>Trial move</h3>
+        <p>The database is moved into a new, empty PostgreSQL. Every row is compared. You can try your application on it.</p>
+      </div>
+      <div>
+        <div class="n">3 · the short stop</div>
+        <h3>The switch</h3>
+        <p>Writes stop, the final copy is made and compared again. Your old database stays untouched, so there is always a way back.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reports">
+  <div class="wrap">
+    <div class="eyebrow">Reports</div>
+    <h2>You get proof, not a promise</h2>
+    <p class="sub">Real reports made on public training databases. No client data.</p>
+    <div class="gallery">
+      <a class="shot" href="samples/audit-mysql-sakila.html" target="_blank" rel="noopener">
+        <div class="img"><img src="assets/img/audit.png" alt="Before the move: What will break and how many hours it takes" loading="lazy"></div>
+        <div class="cap"><b>Before the move</b><span>What will break and how many hours it takes</span></div>
+      </a>
+      <a class="shot" href="samples/migration-mysql-sakila.html" target="_blank" rel="noopener">
+        <div class="img"><img src="assets/img/migration.png" alt="After the move: Every table compared, every change listed" loading="lazy"></div>
+        <div class="cap"><b>After the move</b><span>Every table compared, every change listed</span></div>
+      </a>
+      <a class="shot" href="samples/code-check-demo-shop.html" target="_blank" rel="noopener">
+        <div class="img"><img src="assets/img/code.png" alt="Application code: File, line, reason and what to write" loading="lazy"></div>
+        <div class="cap"><b>Application code</b><span>File, line, reason and what to write</span></div>
+      </a>
+      <a class="shot" href="samples/verify-mysql-sakila.html" target="_blank" rel="noopener">
+        <div class="img"><img src="assets/img/verify.png" alt="Check of someone else’s move: A copy damaged on purpose: 41 lost rows found" loading="lazy"></div>
+        <div class="cap"><b>Check of someone else’s move</b><span>A copy damaged on purpose: 41 lost rows found</span></div>
+      </a>
     </div>
   </div>
 </section>
@@ -309,48 +152,28 @@ Migrated employees → PostgreSQL:
 <section id="safety">
   <div class="wrap">
     <div class="eyebrow">Safety</div>
-    <h2>Built to be trusted with production data</h2>
-    <p class="sub">And honest about its limits.</p>
+    <h2>Careful with your data</h2>
+    <p class="sub">And honest about the limits.</p>
     <div class="two">
       <div class="panel safe">
-        <h3>What m2p guarantees</h3>
+        <h3>What you can rely on</h3>
         <ul>
-          <li>Audits and checks open a <strong>read-only</strong> session; the source is never changed.</li>
-          <li>Migration only writes into an <strong>empty</strong> target database.</li>
-          <li>Passwords are masked in every report (<code>app:***@host</code>).</li>
-          <li>Runs on your machine: no cloud, no uploads, no telemetry. The license is checked offline.</li>
-          <li>Fix scripts are suggestions with a review note — m2p never executes them.</li>
+          <li>Your old database is <strong>only read</strong>, never changed.</li>
+          <li>The new one is created <strong>empty</strong>; nothing of yours is overwritten.</li>
+          <li>Passwords never appear in reports.</li>
+          <li>If the connection breaks, the move continues where it stopped.</li>
+          <li>Test copies are deleted when the work is finished.</li>
         </ul>
       </div>
       <div class="panel limit">
-        <h3>Current limits (v0.9)</h3>
+        <h3>What I do not promise</h3>
         <ul>
-          <li>Migration with a short stop is in beta: it has not been tested on large databases under real load. Zero downtime does not exist: writes always stop for the switch-over.</li>
-          <li>Procedures, functions and triggers are converted only when m2p fully understands them; review them once. The rest is exported with the reason, for rewriting by hand.</li>
-          <li>The code check does not see queries built by an ORM.</li>
-          <li>Linux (x86-64, ARM64 in beta; no Alpine) and Windows; English interface.</li>
-          <li>Supabase audit is in beta and works on the database level, not on your app code.</li>
+          <li>Zero downtime. Writes always stop for the final switch; how long, I tell you after the trial move.</li>
+          <li>That every procedure converts by itself. What does not is listed in the estimate.</li>
+          <li>Databases over 20 GB: possible, but we discuss them separately.</li>
+          <li>Changes in the logic of your application. I show the places and the replacement.</li>
         </ul>
       </div>
-    </div>
-
-    <div class="table-wrap editions" style="margin-top:24px">
-      <table>
-        <thead><tr><th>Edition</th><th>Free</th><th>Pro</th></tr></thead>
-        <tbody>
-          <tr><td>Pre-migration audit (MySQL, MariaDB, SQLite)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Upgrade readiness check (MySQL 8.4, PostgreSQL 14–19)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Supabase security report</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Migration to PostgreSQL with row-by-row verification</td><td class="no">—</td><td class="yes">✓</td></tr>
-          <tr><td>Check of a migration done with any tool: what does not match</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>MySQL queries in your application code: what breaks and where</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-          <tr><td>Drafts of those queries for PostgreSQL and a patch file for the simple ones</td><td class="no">—</td><td class="yes">✓</td></tr>
-          <tr><td>Migration with a short stop (beta)</td><td class="no">—</td><td class="yes">✓</td></tr>
-          <tr><td>The exact rows that differ, with examples</td><td class="no">—</td><td class="yes">✓</td></tr>
-          <tr><td>Upgrade rehearsal on a copy in Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
-          <tr><td>Supabase fix script</td><td class="no">—</td><td class="yes">✓</td></tr>
-        </tbody>
-      </table>
     </div>
   </div>
 </section>
@@ -359,13 +182,13 @@ Migrated employees → PostgreSQL:
   <div class="wrap">
     <div class="contact">
       <div>
-        <div class="eyebrow">Work with me</div>
-        <h2>Prefer it done for you?</h2>
-        <p>Write what database you have, its approximate size and what you need. I will answer with a price and a time.</p>
-        <p class="note">m2p is in closed beta. To try it, send a message on Fiverr.</p>
+        <div class="eyebrow">Contact</div>
+        <h2>Tell me about your database</h2>
+        <p>Which database you have, its approximate size, and what you want to do. I answer with a price and a time.</p>
+        <p class="note">The program behind this work is called m2p. <a href="engineers.html">Details for engineers</a>.</p>
       </div>
       <div class="cta">
-        <a class="btn primary" href="https://www.fiverr.com/s1lentcore" target="_blank" rel="noopener">Hire me on Fiverr</a>
+        <a class="btn primary" href="https://www.fiverr.com/s1lentcore" target="_blank" rel="noopener">Write to me on Fiverr</a>
       </div>
     </div>
   </div>
@@ -375,8 +198,8 @@ Migrated employees → PostgreSQL:
 
 <footer>
   <div class="wrap">
-    <span>m2p · v0.9 beta · <a href="changelog.html">Changelog</a></span>
-    <span>MySQL, MariaDB, PostgreSQL, SQLite and Supabase are trademarks of their owners. m2p is an independent tool, not affiliated with them.</span>
+    <span>m2p · <a href="engineers.html">For engineers</a> · <a href="changelog.html">Changelog</a></span>
+    <span>MySQL, MariaDB, PostgreSQL, SQLite and Supabase are trademarks of their owners. This is an independent service, not affiliated with them.</span>
   </div>
 </footer>
 

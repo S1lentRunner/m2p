@@ -65,12 +65,13 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <h1>Аудит бази перед міграцією: MySQL/MariaDB → PostgreSQL</h1>
   <p class="meta">База: <b>sakila</b> ·
      Сервер: <b>MySQL 8.0.46</b> ·
-     Перевірено: <b>2026-12-19 18:10 UTC</b> ·
-     Тривалість: <b>0.12 с</b></p>
+     Перевірено: <b>2026-12-22 23:56 UTC</b> ·
+     Тривалість: <b>0.28 с</b></p>
   <div class="cards"><div class="card "><div class="n">16</div><div class="l">Таблиці</div></div><div class="card "><div class="n">47 268</div><div class="l">Рядки</div></div><div class="card "><div class="n">≈6.5 MB</div><div class="l">Розмір</div></div><div class="card critical"><div class="n">0</div><div class="l">Критично</div></div><div class="card warning"><div class="n">22</div><div class="l">Потрібне рішення</div></div><div class="card info"><div class="n">60</div><div class="l">До відома</div></div></div>
-  <div class="verdict high">Складність міграції: <b>висока</b><br>
-    <span class="note" style="margin:0">об’єктів для ручної роботи: 22</span></div>
-  <div class="ready"><b class="big">З 16 таблиць: переносяться як є — 13, виправляються автоматично — 0, потребують вашого рішення — 3</b><p>Потрібне ваше рішення або зміна запитів у застосунку (3):</p><ul><li><span class="obj">address</span> <span class="note">Геодані</span></li><li><span class="obj">film</span> <span class="note">SET</span></li><li><span class="obj">film_text</span> <span class="note">Повнотекстовий індекс</span></li></ul><p>Переписати вручну: view — 7, процедури та функції — 6, тригери — 6.</p><p><b>Орієнтовний час перенесення: 3 с – 8 с</b><br><span class="note" style="margin:0">Оцінка за пробним читанням рядків цієї бази на цьому комп’ютері, разом із перевіркою даних і звіркою. Швидкість цільового PostgreSQL і мережі до нього не вимірювалася. На цей час зупиніть запис у базу: зміни, зроблені після початку перенесення, не копіюються.</span></p></div>
+  <div class="verdict medium">Складність міграції: <b>середня</b><br>
+    <span class="note" style="margin:0">об’єктів для ручної роботи: 6</span></div>
+  <div class="ready"><b class="big">З 16 таблиць: переносяться як є — 13, виправляються автоматично — 0, потребують вашого рішення — 3</b><p>Потрібне ваше рішення або зміна запитів у застосунку (3):</p><ul><li><span class="obj">address</span> <span class="note">Геодані</span></li><li><span class="obj">film</span> <span class="note">SET</span></li><li><span class="obj">film_text</span> <span class="note">Повнотекстовий індекс</span></li></ul><p><b>Орієнтовний час перенесення: менше 1 с – 2 с</b><br><span class="note" style="margin:0">Оцінка за пробним читанням рядків цієї бази на цьому комп’ютері, разом із перевіркою даних і звіркою. Швидкість цільового PostgreSQL і мережі до нього не вимірювалася. На цей час зупиніть запис у базу: зміни, зроблені після початку перенесення, не копіюються.</span></p></div>
+  <div class="ready"><b class="big">Ручної роботи приблизно на 6–18 год</b><ul><li>Підготовка, пробне перенесення, перемикання: 1.5–3 год</li><li>Переписати процедури та функції (3): 2.5–8 год</li><li>Переглянути перекладені процедури та функції (3): 0.5–1 год</li><li>Переглянути перекладені тригери (6): 0.5–1 год</li><li>Переглянути перекладені подання (7): до 0.5 год</li><li>Ухвалити рішення щодо таблиць (2): 0.5–1 год</li><li>Налаштувати роботу з геоданими: 1–4 год</li></ul><p>Чому це доведеться робити вручну:</p><ul><li><span class="obj">film_in_stock</span> <span class="note">a procedure with both a result set and OUT parameters</span></li><li><span class="obj">film_not_in_stock</span> <span class="note">a procedure with both a result set and OUT parameters</span></li><li><span class="obj">rewards_report</span> <span class="note">a procedure with both a result set and OUT parameters</span></li></ul><p><span class="note" style="margin:0">Попередня оцінка для фахівця, який знає MySQL і PostgreSQL, а не обіцянка терміну. Час копіювання сюди не входить. Робота в коді застосунку рахується окремо: m2p code-check.</span></p></div>
   <h2>Критично: без обробки дані загубляться або перенесення зупиниться</h2><p class="empty">Нічого не знайдено.</p><h2>Потрібне рішення або ручна робота</h2>
 <section class="group warning">
   <header><h3>Повнотекстовий індекс</h3><span class="badge">1</span></header>
@@ -83,8 +84,8 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 <section class="group warning">
   <header><h3>Збережена процедура або функція</h3><span class="badge">6</span></header>
   <div class="explain">
-    <div><div class="k">Чому це важливо</div>Код процедур MySQL не переноситься автоматично.</div>
-    <div><div class="k">Що робимо</div>Переписати на PL/pgSQL.</div>
+    <div><div class="k">Чому це важливо</div>Процедури MySQL написані іншою мовою, ніж у PostgreSQL. pgloader їх не переносить.</div>
+    <div><div class="k">Що робимо</div>Зрозумілі процедури та функції m2p під час перенесення перекладає сама. Решту переписати на PL/pgSQL: причина й чернетка будуть у файлі ручної роботи.</div>
   </div>
   <ul class="objs"><li><span class="obj">film_in_stock</span><span class="note">· PROCEDURE</span><details><summary>показати код</summary><pre>BEGIN
      SELECT inventory_id
@@ -246,8 +247,8 @@ END</pre></details></li></ul>
 <section class="group warning">
   <header><h3>Тригер</h3><span class="badge">6</span></header>
   <div class="explain">
-    <div><div class="k">Чому це важливо</div>Тригери не переносяться автоматично.</div>
-    <div><div class="k">Що робимо</div>Переписати як функцію PL/pgSQL і тригер.</div>
+    <div><div class="k">Чому це важливо</div>Тригери MySQL написані іншою мовою, ніж у PostgreSQL. pgloader їх не переносить.</div>
+    <div><div class="k">Що робимо</div>Прості тригери MySQL і MariaDB (SET NEW, IF, CASE, SIGNAL, SELECT INTO, INSERT/UPDATE/DELETE) m2p під час перенесення перекладає сама. Решту переписати як функцію PL/pgSQL і тригер: чернетка й причина будуть у файлі ручної роботи.</div>
   </div>
   <ul class="objs"><li><span class="obj">customer_create_date</span><span class="note">· customer BEFORE INSERT</span><details><summary>показати код</summary><pre>SET NEW.create_date = NOW()</pre></details></li><li><span class="obj">del_film</span><span class="note">· film AFTER DELETE</span><details><summary>показати код</summary><pre>BEGIN
     DELETE FROM film_text WHERE film_id = old.film_id;
@@ -330,7 +331,7 @@ END</pre></details></li></ul>
 </table></div>
   <h2>Що перевірено, а що ні</h2><ul class='coverage'><li>Структура: таблиць — 16, view — 7, процедур — 6, тригерів і подій — 6; перевірено все.</li><li>Дані: перевірено кожен рядок в усіх таблицях (16), рядків: 47 268.</li><li>Не перевірялося зовсім: SQL у коді застосунку, користувачі та права, швидкість запитів під навантаженням.</li></ul>
   
-  <footer>Аудит працював лише на читання: вихідну базу не змінено.<br>Розміри (≈) приблизні: MySQL і MariaDB беруть їх зі своєї статистики.<br>m2p 0.5.0</footer>
+  <footer>Аудит працював лише на читання: вихідну базу не змінено.<br>Розміри (≈) приблизні: MySQL і MariaDB беруть їх зі своєї статистики.<br>m2p 0.9</footer>
 </main>
 </body>
 </html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For engineers · m2p</title>
+<meta name="description" content="What the program behind the service can do, what it was tested on and where its limits are.">
+<meta property="og:title" content="For engineers · m2p">
+<meta property="og:description" content="What the program behind the service can do, what it was tested on and where its limits are.">
+<meta property="og:image" content="https://s1lentrunner.github.io/m2p/assets/img/migration.png">
+<link rel="alternate" hreflang="en" href="https://s1lentrunner.github.io/m2p/engineers.html">
+<link rel="alternate" hreflang="uk" href="https://s1lentrunner.github.io/m2p/uk/engineers.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23232831'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%239cbfae' text-anchor='middle'%3Em2p%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html">m<span>2</span>p</a>
+    <a class="back" href="index.html">← Back to the main page</a>
+    <div class="lang" role="group" aria-label="Language"><span aria-current="true" title="English">EN</span><a href="uk/engineers.html" lang="uk" hreflang="uk" title="Українська">UA</a></div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" style="border-top:0">
+  <div class="wrap">
+    <div>
+      <span class="badge">v0.9.3 beta · Linux &amp; Windows</span>
+      <h1 class="page-title">m2p for engineers</h1>
+      <p class="lead">What the program behind the service can do, what it was tested on and where its limits are.</p>
+      <div class="release"><a href="changelog.html">Changelog</a></div>
+    </div>
+    <div class="terminal" role="img" aria-label="Console output of a migration of 3.9 million rows with verification"><div class="dots"><i></i><i></i><i></i></div>
+<span class="p">&gt;</span> m2p audit --source mysql://app:***@db/employees
+Audit of employees (MySQL 8.0): 6 tables, 3 919 015 rows
+Migration complexity: <span class="ok">LOW</span>
+  <span class="w">[! ]</span> View: current_dept_emp, dept_emp_latest_date
+  <span class="dim">[i ]</span> ENUM: employees.gender
+
+<span class="p">&gt;</span> m2p migrate --source … --target postgresql://…
+Migrated employees → PostgreSQL:
+  6 tables, 3 919 015 rows, 22 s
+<span class="ok">VERIFICATION: all match</span>
+  <span class="dim">[i ]</span> ENUM → text with a CHECK: employees.gender
+<span class="dim">Report saved: reports/migration-employees.html</span>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Audit. Migrate. Prove it.</h2>
+    <p class="sub">Most migration tools copy data and hope for the best. m2p tells you what will break first,
+      and afterwards shows that every row arrived unchanged.</p>
+    <div class="flow">
+      <div>
+        <div class="n">01 · read-only</div>
+        <h3>Audit</h3>
+        <p>Reads the schema and scans the data. Finds zero dates, broken encodings, values PostgreSQL will reject,
+          names that clash, code that must be rewritten — with an honest list of what was <em>not</em> checked.</p>
+      </div>
+      <div>
+        <div class="n">02 · into an empty target</div>
+        <h3>Migrate</h3>
+        <p>Creates tables, keys and indexes in PostgreSQL, copies the data and records every change it had to make,
+          e.g. <code>ENUM → text + CHECK</code>. Refuses to touch a target that already has tables.</p>
+      </div>
+      <div>
+        <div class="n">03 · every table</div>
+        <h3>Verify</h3>
+        <p>Compares the source and the target table by table and row by row. The report says
+          <code>all match</code> — or exactly where they differ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <div class="eyebrow">Tools</div>
+    <h2>One program for the whole move</h2>
+    <p class="sub">A single file for Linux or Windows. Nothing else to install.</p>
+    <div class="tools">
+      <div class="tool">
+        <div class="head"><h3>Pre-migration audit</h3><span class="tag free">Free</span></div>
+        <p>MySQL, MariaDB or SQLite → PostgreSQL. A complexity rating, every problem grouped by severity,
+          with <em>why it matters</em> and <em>what to do</em>.</p>
+        <ul>
+          <li>Data problems: zero dates, NUL bytes, invalid UTF-8, out-of-range numbers, orphan rows</li>
+          <li>Schema: ENUM/SET, unsigned types, collations, reserved words</li>
+          <li>Code to rewrite: views, procedures, triggers, events</li>
+        </ul>
+        <div class="cmd">m2p audit --source mysql://user@host/db</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Migration with verification</h3><span class="tag pro">Pro</span></div>
+        <p>Copies the database into PostgreSQL and verifies it. Produces a migration report and a file with the
+          original code of everything that needs manual work.</p>
+        <ul>
+          <li>Types translated with a log of every change</li>
+          <li>Keys, indexes, foreign keys, identity sequences</li>
+          <li>Partitioned tables stay partitioned; when PostgreSQL cannot repeat the partitions, the report says why</li>
+          <li>Row-by-row verification of every table</li>
+          <li>Fast: 3.9 million rows moved and verified in under half a minute on a laptop</li>
+          <li>Views, triggers, procedures and functions converted where possible</li>
+          <li>Large databases: an interrupted migration continues where it stopped</li>
+        </ul>
+        <div class="cmd">m2p migrate --source … --target postgresql://…</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Application code check</h3><span class="tag free">Free</span><span class="tag pro">drafts: Pro</span></div>
+        <p>Finds the MySQL queries in your source code that will break in PostgreSQL. No database needed; the code is only read.</p>
+        <ul>
+          <li>The file, the line, the reason and what to write instead</li>
+          <li>Queries that do not fail but answer differently</li>
+          <li>Drafts of the queries for PostgreSQL, including ON DUPLICATE KEY, REPLACE and UPDATE with JOIN (Pro)</li>
+          <li>A patch file with fixes for the simple cases (Pro)</li>
+          <li>PHP, Python, JavaScript, Java, C#, Go, Ruby and more</li>
+        </ul>
+        <div class="cmd">m2p code-check /var/www/shop</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Migration with a short stop</h3><span class="tag beta">beta</span><span class="tag pro">Pro</span></div>
+        <p>MySQL and MariaDB. The database is copied while your application keeps working; you stop writes only for the final switch-over.</p>
+        <ul>
+          <li>Shows how far the copy is behind</li>
+          <li>Refuses to switch while something is still being written</li>
+          <li>After a lost connection it continues where it stopped</li>
+        </ul>
+        <div class="cmd">m2p migrate --live --source … --target …</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Upgrade readiness</h3><span class="tag free">Free</span><span class="tag pro">rehearsal: Pro</span></div>
+        <p>MySQL 8.0 → 8.4 LTS and PostgreSQL 12+ → 14…19. Rules built from comparing real server versions,
+          plus an optional rehearsal: a copy is loaded into the new version in Docker and compared.</p>
+        <ul>
+          <li>Removed settings, functions and system columns your code uses</li>
+          <li>Old password plugins, md5 passwords, new reserved words</li>
+          <li><code>pg_upgrade</code> blockers: reg* types, postfix operators, aclitem</li>
+        </ul>
+        <div class="cmd">m2p upgrade-check --source postgresql://… --to 18 --rehearse</div>
+      </div>
+      <div class="tool">
+        <div class="head"><h3>Supabase security audit</h3><span class="tag beta">beta</span><span class="tag free">report: Free</span></div>
+        <p>Shows what your Supabase API exposes to visitors who are not signed in, and to every signed-in user.
+          A fix script is suggested — never run by the tool.</p>
+        <ul>
+          <li>Tables without RLS, policies that allow everything</li>
+          <li>Views and functions that bypass RLS, exposed <code>auth.users</code></li>
+          <li>Public storage buckets and open upload policies</li>
+        </ul>
+        <div class="cmd">m2p supabase-audit --source postgresql://…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tested">
+  <div class="wrap">
+    <div class="eyebrow">Tested on</div>
+    <h2>Well-known public sample databases</h2>
+    <p class="sub">We ran m2p against the classic sample databases used to teach SQL,
+      plus test databases full of deliberate traps. Real numbers from that run:</p>
+
+    <div class="stats">
+      <div class="stat"><b>21</b><span>runs on 5 sample databases</span></div>
+      <div class="stat"><b>0</b><span>rows lost or changed</span></div>
+      <div class="stat"><b>3.9 M</b><span>rows migrated and verified in one run</span></div>
+      <div class="stat"><b>1,112</b><span>automated tests</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Database</th><th>What was run</th><th>Tables</th><th>Rows</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="db">Sakila</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
+            <td>audit, migration, MySQL 8.4 rehearsal</td>
+            <td class="num">16</td><td class="num">47 268</td>
+            <td><span class="ok">all match</span> · rehearsal 16/16</td>
+          </tr>
+          <tr>
+            <td><span class="db">Employees</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
+            <td>audit, migration, MySQL 8.4 rehearsal</td>
+            <td class="num">6</td><td class="num">3 919 015</td>
+            <td><span class="ok">all match</span> · 22 s with verification · rehearsal 43 s</td>
+          </tr>
+          <tr>
+            <td><span class="db">Chinook</span><span class="src">MySQL · MariaDB · SQLite</span></td>
+            <td>audit, migration, compared with the author's own PostgreSQL edition</td>
+            <td class="num">11</td><td class="num">15 607</td>
+            <td><span class="ok">all match</span> · 8 tables identical to the official edition; 3 differ where the
+              official edition itself departs from the source (e.g. a dropped trailing space) — m2p kept the source values</td>
+          </tr>
+          <tr>
+            <td><span class="db">World</span><span class="src">MySQL 8.0 · MariaDB 11</span></td>
+            <td>audit, migration, upgrade check</td>
+            <td class="num">3</td><td class="num">5 302</td>
+            <td><span class="ok">all match</span></td>
+          </tr>
+          <tr>
+            <td><span class="db">Pagila</span><span class="src">PostgreSQL 18</span></td>
+            <td>PostgreSQL 18 → 19 rehearsal</td>
+            <td class="num">70</td><td class="num">172 270</td>
+            <td><span class="ok">ready to upgrade</span> · 70/70 tables, 0 load errors</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Test stand: MySQL 8.0, MariaDB 11, SQLite 3, PostgreSQL 13 and 17, rehearsals into MySQL 8.4, PostgreSQL 18 and 19.
+      Migration was also checked on MySQL 5.7 and 8.4, MariaDB 10.3 and 10.6, PostgreSQL 16 and 18.
+      Sample databases belong to their authors; they are used here only as test data.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Examples</div>
+    <h2>What m2p catches</h2>
+    <p class="sub">Things that usually surface only after the switch — on a Friday night.</p>
+    <div class="finds">
+      <div class="find c"><h3>Zero dates</h3><p><code>0000-00-00</code> is valid in MySQL and rejected by PostgreSQL. m2p counts them per column before you start.</p></div>
+      <div class="find c"><h3>Case-sensitivity traps</h3><p>A unique email in MySQL ignores letter case; in PostgreSQL “Anna@mail.com” and “anna@mail.com” become two different users. m2p flags every such index.</p></div>
+      <div class="find c"><h3>Orphan rows</h3><p>Rows that point to parents that no longer exist — a foreign key in PostgreSQL will refuse them.</p></div>
+      <div class="find w"><h3>Code that will not run</h3><p>Views, procedures and triggers in MySQL dialect — listed, with their original code exported for rewriting.</p></div>
+      <div class="find w"><h3>Upgrade blockers</h3><p>Removed settings and functions, md5 passwords, <code>mysql_native_password</code>, new reserved words.</p></div>
+      <div class="find i"><h3>Open data</h3><p>Supabase tables anyone can read without signing in, and views that quietly bypass row-level security.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="two one">
+      <div class="panel limit">
+        <h3>Current limits (v0.9.3)</h3>
+        <ul>
+          <li>Migration with a short stop is in beta: it has not been tested on large databases under real load. Zero downtime does not exist: writes always stop for the switch-over.</li>
+          <li>Procedures, functions and triggers are converted only when m2p fully understands them; review them once. The rest is exported with the reason, for rewriting by hand.</li>
+          <li>The code check does not see queries built by an ORM.</li>
+          <li>Linux (x86-64, ARM64 in beta; no Alpine) and Windows; English interface.</li>
+          <li>Supabase audit is in beta and works on the database level, not on your app code.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="table-wrap editions" style="margin-top:24px">
+      <table>
+        <thead><tr><th>Edition</th><th>Free</th><th>Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Pre-migration audit (MySQL, MariaDB, SQLite)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Upgrade readiness check (MySQL 8.4, PostgreSQL 14–19)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Supabase security report</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Migration to PostgreSQL with row-by-row verification</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Check of a migration done with any tool: what does not match</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>MySQL queries in your application code: what breaks and where</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Drafts of those queries for PostgreSQL and a patch file for the simple ones</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Migration with a short stop (beta)</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>The exact rows that differ, with examples</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Upgrade rehearsal on a copy in Docker</td><td class="no">—</td><td class="yes">✓</td></tr>
+          <tr><td>Supabase fix script</td><td class="no">—</td><td class="yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>m2p · <a href="engineers.html">For engineers</a> · <a href="changelog.html">Changelog</a></span>
+    <span>MySQL, MariaDB, PostgreSQL, SQLite and Supabase are trademarks of their owners. This is an independent service, not affiliated with them.</span>
+  </div>
+</footer>
+
+</body>
+</html>
